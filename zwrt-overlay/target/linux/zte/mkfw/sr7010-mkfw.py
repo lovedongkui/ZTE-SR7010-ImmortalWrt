@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Pack an OpenWrt FIT kernel (+ optional rootfs) into the ZXSLC SR7010 format.
+
+Adapted from sr7110-mkfw.py for ZTE ZXSLC SR7010 (巡天 BE3600 Pro 青云版, V1.0.0.2B3.8000):
+  - AES-128-ECB kernel key: SR70104bae0d0b35 (verified against stock mtd6.bin)
+  - Dual-slot size: 45 MiB (0x2d00000: Slot1 @ 0x0800000, Slot2 @ 0x3500000)
+  - U-Boot patches verified against stock SR7010 U-Boot 2021.01 (Jun 26 2025, 256 MiB RAM)
+"""
+
+import argparse
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import zlib
+
+OUTER_MAGIC = bytes.fromhex("999999994444444455555555aaaaaaaa")
+INNER_MAGIC = bytes.fromhex("333333336666666699999999cccccccc")
+KERNEL_MAGIC = bytes.fromhex("33333333cccccccc88888888dddddddd") + b"\xff" * 16
+KERNEL_KEY = "SR70104bae0d0b35"
+
+VER_HDR_SIZE = 0x200
+UBOOT_SIZE = 0x180000
+BLOCK = 0x20000
+
+SLOT_SIZE = 0x2D00000
+SLOT_SPARE_BLOCKS = 8
+
+BODY_OFS = 0x214          # body start in an unsigned package
+
+H_VERSION = 0x10          # 32-byte version string
+H_FW_SIZE = 0x30          # total body size
+H_KERNEL_SIZE = 0x34
+H_KERNEL_FILEOFS = 0x38   # absolute file offset of the kernel ciphertext
+H_KERNEL_CRC = 0x3C
+H_FS_SIZE = 0x40
+H_FS_FILEOFS = 0x44       # absolute file offset of the rootfs
+H_FS_CRC = 0x48
+H_PRODUCT = 0x6C          # 52-byte product string
+H_BOOT_INCLUDED = 0x8C    # non-zero asks the flasher to update U-Boot too
+H_UBOOT_CRC = 0x98
+H_CRC = 0xA4              # CRC over header[0:0xA4]
+H_BUILD = 0xA8            # 16-byte build time
+H_INNER_MAGIC = 0xF4
+H_CRC2 = 0x1FC            # CRC over header[0:0x1FC], computed after H_CRC
+
+
+def crc32(data):
+    return zlib.crc32(data) & 0xFFFFFFFF
+
+
+def put_u32(buf, ofs, value):
+    struct.pack_into("<I", buf, ofs, value)
+
+
+def put_str(buf, ofs, size, text):
+    raw = text.encode("ascii")
+    if len(raw) >= size:
+        sys.exit("value too long for %#x-byte field: %r" % (size, text))
+    buf[ofs:ofs + size] = raw + b"\0" * (size - len(raw))
+
+
+def aes_ecb(plaintext, openssl):
+    """AES-128-ECB with 0xff tail padding to a 16-byte multiple."""
+    pad = (-len(plaintext)) % 16
+    padded = plaintext + b"\xff" * pad
+    out = subprocess.run(
+        [openssl, "enc", "-aes-128-ecb", "-nopad", "-nosalt",
+         "-K", KERNEL_KEY.encode().hex()],
+        input=padded, stdout=subprocess.PIPE, check=True).stdout
+    if len(out) != len(padded):
+        sys.exit("openssl produced an unexpected ciphertext length")
+    return out
+
+
+# Verified patches for SR7010 stock U-Boot 2021.01 (Jun 26 2025, CRC 0x621b616a, 256 MiB RAM).
+UBOOT_PATCHES = (
+    (0x1181C, "200100b4", "a00000b4", "boot_ramdisk_high default no-relocate (keep initrd in FIT)"),
+    (0x11898, "e1fdff54", "1f2003d5", "boot_ramdisk_high bypass initrd_high != -1 check"),
+    (0x33B4C, "e871ff97", "0040b1d2", "tmp_kernel scratch buffer at 0x8a000000 (256 MiB safe)"),
+    (0x347D8, "1321b1d2", "13d1b1d2", "tags buffer end 0x89080000 -> 0x8e880000"),
+    (0x347DC, "0120b152", "01d0b152", "tags buffer log addr 0x89000000 -> 0x8e800000"),
+    (0x347EC, "0320b1d2", "03d0b1d2", "tags nand_read dst 0x89000000 -> 0x8e800000"),
+    (0x348F8, "0021b1d2", "00d1b1d2", "tags miss sentinel 0x89080000 -> 0x8e880000"),
+    (0x884AC, "2073657269616c3d636c6f736500", "2073657269616c3d6f70656e2000", "bootargs serial=close -> serial=open"),
+    (0x9D368, "01000000", "00000000", "disable Boot Mode password check (auth_required=0)"),
+)
+
+
+def patch_uboot(uboot):
+    uboot = bytearray(uboot)
+    for ofs, old, new, why in UBOOT_PATCHES:
+        old, new = bytes.fromhex(old), bytes.fromhex(new)
+        if uboot[ofs:ofs + len(old)] != old:
+            sys.exit("U-Boot differs from the expected build at %#x (found %s, "
+                     "expected %s): refusing to patch"
+                     % (ofs, uboot[ofs:ofs + len(old)].hex(), old.hex()))
+        uboot[ofs:ofs + len(new)] = new
+        print("patched U-Boot %#x: %s -> %s (%s)" % (ofs, old.hex(), new.hex(), why),
+              file=sys.stderr)
+    return bytes(uboot)
+
+
+def load_components(header_path, uboot_path):
+    hdr = bytearray(Path(header_path).read_bytes())
+    uboot = Path(uboot_path).read_bytes()
+    if len(hdr) != VER_HDR_SIZE or hdr[H_INNER_MAGIC:H_INNER_MAGIC + 16] != INNER_MAGIC:
+        sys.exit("invalid SR7010 header component")
+    if (crc32(hdr[:H_CRC]) != struct.unpack_from("<I", hdr, H_CRC)[0] or
+            crc32(hdr[:H_CRC2]) != struct.unpack_from("<I", hdr, H_CRC2)[0]):
+        sys.exit("SR7010 header component CRC mismatch")
+    if len(uboot) != UBOOT_SIZE or crc32(uboot) != struct.unpack_from("<I", hdr, H_UBOOT_CRC)[0]:
+        sys.exit("SR7010 U-Boot component size/CRC mismatch")
+    return hdr, uboot
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    components = Path(__file__).resolve().parents[4] / "package/firmware/zte/flies"
+    ap.add_argument("--header", default=str(components / "sr7010-header.bin"))
+    ap.add_argument("--uboot", default=str(components / "sr7010-uboot.bin"))
+    ap.add_argument("--kernel-only", action="store_true",
+                    help="pack U-Boot + kernel only (H_FS_SIZE=0 for UBI rootfs)")
+    ap.add_argument("--dummy-rootfs", action="store_true",
+                    help="attach a 4 KiB stub rootfs (for initramfs factory transit images)")
+    ap.add_argument("--slot-size", type=lambda x: int(x, 0), default=SLOT_SIZE,
+                    help="target partition size in bytes (default: %#x)" % SLOT_SIZE)
+    ap.add_argument("kernel", help="OpenWrt FIT image (.itb)")
+    ap.add_argument("rootfs_or_output", help="squashfs root filesystem (or output path with --kernel-only/--dummy-rootfs)")
+    ap.add_argument("output", nargs="?", help="output package path")
+    ap.add_argument("-v", "--version", help="version string (default: template)")
+    ap.add_argument("-p", "--product", help="product string (default: template)")
+    ap.add_argument("-b", "--build", help="build time string (default: template)")
+    ap.add_argument("--openssl", default="openssl", help="openssl binary")
+    args = ap.parse_args()
+
+    if args.kernel_only and args.dummy_rootfs:
+        sys.exit("--kernel-only and --dummy-rootfs are mutually exclusive")
+
+    if args.kernel_only or args.dummy_rootfs:
+        output_path = args.output if args.output is not None else args.rootfs_or_output
+        rootfs = b"hsqs" + b"\x00" * 4092 if args.dummy_rootfs else b""
+    else:
+        if args.output is None:
+            sys.exit("missing output argument (provide <kernel> <rootfs> <output>)")
+        output_path = args.output
+        rootfs = Path(args.rootfs_or_output).read_bytes()
+
+    hdr, uboot = load_components(args.header, args.uboot)
+    uboot = patch_uboot(uboot)
+    fit = Path(args.kernel).read_bytes()
+
+    enc_kernel = aes_ecb(fit, args.openssl)
+    kernel_region = KERNEL_MAGIC + enc_kernel
+
+    body = bytearray(uboot)
+    body += kernel_region
+    pad = (-len(body)) % BLOCK
+    body += b"\xff" * pad
+    fs_body_ofs = len(body)
+    body += rootfs
+
+    kernel_file_ofs = BODY_OFS + UBOOT_SIZE + len(KERNEL_MAGIC)
+    fs_file_ofs = BODY_OFS + fs_body_ofs
+
+    if args.version:
+        put_str(hdr, H_VERSION, 32, args.version)
+    if args.product:
+        put_str(hdr, H_PRODUCT, 52, args.product)
+    if args.build:
+        put_str(hdr, H_BUILD, 16, args.build)
+
+    max_body = args.slot_size - (1 + SLOT_SPARE_BLOCKS) * BLOCK
+    if max_body <= 0 or len(body) > max_body:
+        sys.exit("the image does not fit the target slot (%#x): body %#x bytes, "
+                 "at most %#x (rootfs is %#x bytes)"
+                 % (args.slot_size, len(body), max_body, len(rootfs)))
+
+    fs_crc = crc32(rootfs) if len(rootfs) > 0 else 0
+
+    put_u32(hdr, H_FW_SIZE, len(body))
+    put_u32(hdr, H_KERNEL_SIZE, len(enc_kernel))
+    put_u32(hdr, H_KERNEL_FILEOFS, kernel_file_ofs)
+    put_u32(hdr, H_KERNEL_CRC, crc32(enc_kernel))
+    put_u32(hdr, H_FS_SIZE, len(rootfs))
+    put_u32(hdr, H_FS_FILEOFS, fs_file_ofs)
+    put_u32(hdr, H_FS_CRC, fs_crc)
+    put_u32(hdr, H_UBOOT_CRC, crc32(uboot))
+    put_u32(hdr, H_BOOT_INCLUDED, 0)
+
+    put_u32(hdr, H_CRC, crc32(bytes(hdr[:H_CRC])))
+    put_u32(hdr, H_CRC2, crc32(bytes(hdr[:H_CRC2])))
+
+    out = bytearray(OUTER_MAGIC)
+    out += struct.pack("<I", 0)           # header_offset = 0, unsigned
+    out += hdr
+    out += body
+
+    Path(output_path).write_bytes(out)
+
+    assert crc32(bytes(hdr[:H_CRC])) == struct.unpack_from("<I", hdr, H_CRC)[0]
+    assert crc32(bytes(hdr[:H_CRC2])) == struct.unpack_from("<I", hdr, H_CRC2)[0]
+    if len(rootfs) > 0:
+        assert crc32(out[fs_file_ofs:fs_file_ofs + len(rootfs)]) == fs_crc
+    else:
+        assert struct.unpack_from("<I", hdr, H_FS_SIZE)[0] == 0
+        assert struct.unpack_from("<I", hdr, H_FS_CRC)[0] == 0
+    assert crc32(out[kernel_file_ofs:kernel_file_ofs + len(enc_kernel)]) == crc32(enc_kernel)
+
+    print("wrote %s: %d bytes (body %#x, kernel %#x, rootfs %#x @ %#x)"
+          % (output_path, len(out), len(body), len(enc_kernel),
+             len(rootfs), fs_file_ofs), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

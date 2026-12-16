@@ -1,0 +1,450 @@
+--- a/drivers/net/ethernet/zte/zx279133.h
++++ b/drivers/net/ethernet/zte/zx279133.h
+@@ -1018,6 +1018,7 @@
+ 	struct zte_nppt *flow_offload;
+ 	struct zx279133_lan_service lan_service;
+ 	bool is_zx279132;
++	bool ppu_iram_8k;
+ 	bool has_pon_port;
+ 	bool multi_port_mode;
+ 	bool woe_ext_desc_32b;
+--- a/drivers/net/ethernet/zte/zx279133-main.c
++++ b/drivers/net/ethernet/zte/zx279133-main.c
+@@ -1467,6 +1467,8 @@
+ 	eth->ndev = ndev;
+ 	eth->is_zx279132 = of_device_is_compatible(dev->of_node,
+ 						    "zte,zx279132-nppt");
++	eth->ppu_iram_8k = of_machine_is_compatible("zte,zx279133-sr7010") ||
++			   of_machine_is_compatible("zte,zx279129-sr7010");
+ 	eth->active_global_wan_port = ZX279133_WAN_PORT_NONE;
+ 	eth->pon_mode = 7;
+ 	{
+--- a/drivers/net/ethernet/zte/zx279133-np.c
++++ b/drivers/net/ethernet/zte/zx279133-np.c
+@@ -299,6 +299,9 @@
+ 	int ret;
+ 	int i;
+ 
++	if (WARN_ON(eth->ppu_iram_8k && pc >= 8192U))
++		return -EINVAL;
++
+ 	ret = readl_poll_timeout_atomic(eth->pps_base +
+ 					ZX279133_PPU_CLUSTER_RDY,
+ 					value, value & BIT(0), 1, 1000);
+@@ -353,6 +356,12 @@
+ 		writel(0x00000001,
+ 		       eth->pps_base + ZX279133_PPU_CLUSTER_ME_TABLE + 4 * i);
+ 	writel(1, eth->pps_base + ZX279133_PPU_CLUSTER_PKT_TYPE_DETAIL);
++	if (eth->ppu_iram_8k) {
++		u32 val = readl(eth->pps_base + 0x90030);
++
++		writel((val & ~0xf0U) | (12U << 4), eth->pps_base + 0x90030);
++		writel(1, eth->pps_base + 0x904a0);
++	}
+ 	eth->ppu_cluster_runtime_prepared = true;
+ }
+ 
+@@ -2054,7 +2063,8 @@
+ 
+ 	/* A 64-bit SDT read returns the selected entry in words 2 and 3. */
+ 	ret = zx279133_smmu0_read(eth,
+-				  (ZX279133_FAST_STAT_BASE_BLOCK << 7) +
++				  ((eth->ppu_iram_8k ? 0xa081U :
++				    ZX279133_FAST_STAT_BASE_BLOCK) << 7) +
+ 				  index * ZX279133_FAST_STAT_ENTRY_STRIDE,
+ 				  data, ARRAY_SIZE(data),
+ 				  ZX279133_SMMU0_CMD_READ64);
+@@ -3646,6 +3656,53 @@
+ 	{ 0x34, 1, 0x7, 0x8 },
+ };
+ 
++/*
++/*
++ * ZX279129 SE core SDT table: the serial=6 live validation proved the
++ * 133 microcode runs with the stock 133 SDT geometry on this board
++ * (133 STAT sizes incl. SDT 0x3f/0x38 at 0x800/0x80 entries), with
++ * STAT based at 0x9000 and SDT 0x1b relocated to the real STAT SRAM.
++ */
++static const u32 zx279129_core_sdt_info[][4] = {
++	{ 0x0,  1, 0x3, 0x1000 },  { 0x1,  1, 0x3, 0x1 },
++	{ 0x37, 1, 0x3, 0x1 },     { 0x2,  1, 0x3, 0x20 },
++	{ 0x14, 1, 0x3, 0x20 },    { 0x15, 1, 0x3, 0x20 },
++	{ 0x19, 1, 0x2, 0x20 },    { 0x40, 1, 0x3, 0x20 },
++	{ 0x41, 1, 0x3, 0x20 },    { 0x42, 1, 0x3, 0x20 },
++	{ 0x2e, 5, 0x3, 0x100 },   { 0x2f, 5, 0x3, 0x100 },
++	{ 0x32, 1, 0x3, 0x40 },    { 0x3,  1, 0x1, 0x4000 },
++	{ 0x4,  1, 0x7, 0x2000 },  { 0x8,  1, 0x0, 0x10000 },
++	{ 0x16, 1, 0x3, 0x20 },    { 0x18, 1, 0x3, 0x20 },
++	{ 0xf,  1, 0x3, 0x20 },    { 0x10, 1, 0x3, 0x20 },
++	{ 0x11, 1, 0x3, 0x20 },    { 0x27, 1, 0x6, 0x400 },
++	{ 0x6,  1, 0x3, 0x40 },    { 0x28, 1, 0x2, 0x40 },
++	{ 0x29, 1, 0x3, 0x20 },    { 0x2a, 1, 0x3, 0x20 },
++	{ 0x2c, 1, 0x3, 0x1000 },  { 0x44, 1, 0x3, 0x20 },
++	{ 0x45, 1, 0x3, 0x20 },    { 0x46, 1, 0x3, 0x20 },
++	{ 0x9,  3, 0x8, 0x64 },    { 0xa,  3, 0xa, 0x94 },
++	{ 0xb,  3, 0x22, 0xd4 },   { 0xd,  3, 0x30, 0xd8 },
++	{ 0xe,  3, 0x10, 0xed },   { 0x2b, 3, 0x10, 0xb8 },
++	{ 0x43, 3, 0x30, 0xd8 },   { 0x2d, 3, 0x2, 0x40 },
++	{ 0x1e, 3, 0x6, 0x1000054 }, { 0x33, 3, 0x6, 0x54 },
++	{ 0x21, 3, 0x4, 0x44 },    { 0x24, 3, 0x4, 0x40 },
++	{ 0xc,  3, 0x8, 0x45 },    { 0x13, 3, 0x4, 0x41 },
++	{ 0x1a, 4, 0x1, 0x60000000 }, { 0x1b, 4, 0xc0, 0x40000000 },
++	{ 0x1c, 4, 0x40, 0x40000000 }, { 0x1d, 4, ZX279133_FAST_STAT_COUNTERS, 0x40000000 },
++	{ 0x38, 4, 0x80, 0x40000000 }, { 0x3b, 4, 0x40, 0x40000000 },
++	{ 0x3c, 4, 0x40, 0x40000000 }, { 0x3d, 4, 0x40, 0x40000000 },
++	{ 0x3e, 4, 0x800, 0x40000000 }, { 0x3f, 4, 0x800, 0x40000000 },
++	{ 0x1f, 4, 0xc, 0x20000000 }, { 0x20, 4, 0x2, 0x40000000 },
++	{ 0x22, 4, 0x88, 0x20000000 }, { 0x23, 4, 0x22, 0x40000000 },
++	{ 0x25, 4, 0x20, 0x40000000 }, { 0x26, 4, 0x10, 0x20000000 },
++	{ 0x12, 4, 0x8, 0x20000000 },  { 0x31, 4, 0x8, 0x20000000 },
++	{ 0x64, 1, 0x2, 0x1 },     { 0x65, 1, 0x3, 0x21 },
++	{ 0x66, 1, 0x1, 0x40 },    { 0x67, 1, 0x2, 0x4b0 },
++	{ 0x68, 1, 0x1, 0x40 },
++	{ 0x6e, 3, 0x6, 0x88 },    { 0x6b, 3, 0x4, 0x45 },
++	{ 0x6f, 3, 0x4, 0x44 },
++	{ 0x69, 4, 0xa0, 0x40000000 },
++};
++
+ static const u32 zx279133_se_sdt_bit_len[8] = {
+ 	1, 32, 64, 128, 2, 4, 8, 16
+ };
+@@ -3839,9 +3896,10 @@
+ 	u32 status;
+ 	int ret, i;
+ 
+-	/* 4096-flow policer table, mode 3: base 45056 on ZX279132 vs 40960 on ZX279133. */
++	/* 4096-flow policer table, mode 3: 45056 (132), 36864 (129), 40960 (133). */
+ 	ret = zx279133_se_plcr_write(eth, 0x280017,
+-				     eth->is_zx279132 ? 45056U : 40960U);
++				     eth->is_zx279132 ? 45056U :
++				     (eth->ppu_iram_8k ? 36864U : 40960U));
+ 	if (ret)
+ 		return ret;
+ 	ret = zx279133_se_plcr_write(eth, 0x280016, 3);
+@@ -3881,7 +3939,13 @@
+ static int zx279133_se_sdt_create(struct zx279133_eth *eth)
+ {
+ 	u32 eram_base = zx279133_smmu0_eram_start(eth);
+-	u32 stat_base = 9 << 12;
++	/* ZX279129 real STAT SRAM sits at 0xa000..0xa3ff (PLCR owns 0x9000..0x9fff). */
++	u32 stat_base = eth->ppu_iram_8k ? (10U << 12) : (9U << 12);
++	const u32 (*sdt_table)[4] = eth->ppu_iram_8k ?
++		zx279129_core_sdt_info : zx279133_core_sdt_info;
++	unsigned int sdt_count = eth->ppu_iram_8k ?
++		ARRAY_SIZE(zx279129_core_sdt_info) :
++		ARRAY_SIZE(zx279133_core_sdt_info);
+ 	u32 depth, base, bit_len;
+ 	u32 node[2];
+ 	unsigned int i;
+@@ -3890,11 +3954,11 @@
+ 	/* se_age_manage_init: parser age table depth register. */
+ 	writel(2047, eth->pps_base + 0x400c4);
+ 
+-	for (i = 0; i < ARRAY_SIZE(zx279133_core_sdt_info); i++) {
+-		u32 sdt_no = zx279133_core_sdt_info[i][0];
+-		u32 type = zx279133_core_sdt_info[i][1];
+-		u32 a = zx279133_core_sdt_info[i][2];
+-		u32 b = zx279133_core_sdt_info[i][3];
++	for (i = 0; i < sdt_count; i++) {
++		u32 sdt_no = sdt_table[i][0];
++		u32 type = sdt_table[i][1];
++		u32 a = sdt_table[i][2];
++		u32 b = sdt_table[i][3];
+ 
+ 		if (sdt_no == 0x34 && !eth->zx201_tagging)
+ 			continue;
+@@ -3949,8 +4013,13 @@
+ 
+ 			bit_len = zx279133_se_sdt_bit_len[st_mode];
+ 			depth = (bit_len * a + 127) >> 7;
+-			base = stat_base;
+-			stat_base += depth;
++			if (eth->ppu_iram_8k &&
++			    (sdt_no == 0x3e || sdt_no == 0x3f)) {
++				base = 10U << 12;
++			} else {
++				base = stat_base;
++				stat_base += depth;
++			}
+ 			node[0] = depth << 12;
+ 			node[1] = (base & 0xfffff) |
+ 				  ((0x40 | (st_mode << 1)) << 24);
+@@ -4552,6 +4621,8 @@
+ 	int ret;
+ 
+ 	*esp_active = false;
++	if (eth->ppu_iram_8k)
++		want_esp = false;
+ 	if (want_esp) {
+ 		if (programs[0].inst[4] != ZX279133_PPU_PC6004_ORIG ||
+ 		    programs[1].inst[4] != ZX279133_PPU_PC6292_ORIG ||
+@@ -4888,16 +4959,28 @@
+ 	ret = zx279133_ppu_hash_write(eth, 6860, &sg351_pppoe_tramp[4]);
+ 	if (ret)
+ 		return ret;
+-	for (i = 0; i < ARRAY_SIZE(sg351_mac_up_plcr_v2_tramp); i++) {
+-		if (get_unaligned_be64(fw->data + 16 + (8192U + i) * 8) !=
+-		    0x0018000000000040ULL)
+-			return -ESTALE;
+-	}
+-	for (i = 0; i < ARRAY_SIZE(sg351_mac_up_plcr_v2_tramp); i += 4) {
+-		ret = zx279133_ppu_hash_write(eth, 8192U + i,
+-					      &sg351_mac_up_plcr_v2_tramp[i]);
+-		if (ret)
+-			return ret;
++	{
++		u32 d14_base = eth->ppu_iram_8k ? 7936U : 8192U;
++		u64 d14_tramp[16];
++
++		memcpy(d14_tramp, sg351_mac_up_plcr_v2_tramp, sizeof(d14_tramp));
++		if (eth->ppu_iram_8k) {
++			d14_tramp[0] -= 256ULL << 31;
++			d14_tramp[1] -= 256ULL << 31;
++			d14_tramp[8] -= 256ULL << 31;
++			d14_tramp[13] -= 256ULL << 31;
++		}
++		for (i = 0; i < ARRAY_SIZE(d14_tramp); i++) {
++			if (get_unaligned_be64(fw->data + 16 + (d14_base + i) * 8) !=
++			    0x0018000000000040ULL)
++				return -ESTALE;
++		}
++		for (i = 0; i < ARRAY_SIZE(d14_tramp); i += 4) {
++			ret = zx279133_ppu_hash_write(eth, d14_base + i,
++						      &d14_tramp[i]);
++			if (ret)
++				return ret;
++		}
+ 	}
+ 
+ 	for (i = 0; i < 4; i++)
+@@ -4910,8 +4993,9 @@
+ 
+ 	for (i = 0; i < 4; i++)
+ 		block[i] = get_unaligned_be64(fw->data + 16 + (612 + i) * 8);
+-	/* PC 612: My-MAC==1 -> 8192 (D-14 v2 L3/PPPoE upload PLCR), no -> 613 */
+-	block[0] = 0x0108013290002840ULL;
++	/* PC 612: My-MAC==1 -> 8192 (7936 on 8K IRAM) (D-14 v2), no -> 613 */
++	block[0] = (0x0108013290002840ULL & ~GENMASK_ULL(30, 15)) |
++		   ((u64)(eth->ppu_iram_8k ? 7936U : 8192U) << 15);
+ 	ret = zx279133_ppu_hash_write(eth, 612, block);
+ 	if (ret)
+ 		return ret;
+@@ -5020,7 +5104,7 @@
+ 
+ 	eth->ppu_sqm_ext_loaded = false;
+ 	WRITE_ONCE(eth->ppu_sqm_ext_active, false);
+-	if (fw->size != 103456 ||
++	if (eth->ppu_iram_8k || fw->size != 103456 ||
+ 	    get_unaligned_be64(fw->data + 16 + 2334 * 8) !=
+ 		    ZX279133_PPU_PC2334_ORIG)
+ 		return 0;
+@@ -7973,7 +8057,7 @@
+ 	int ret = 0;
+ 
+ 	lockdep_assert_held(&eth->datapath_lock);
+-	if (!eth->ppu_mcode_prepared || eth->is_zx279132 ||
++	if (!eth->ppu_mcode_prepared || eth->is_zx279132 || eth->ppu_iram_8k ||
+ 	    !READ_ONCE(eth->rx_hash_ipv6_active)) {
+ 		WRITE_ONCE(eth->ppu_tun_ext_active, false);
+ 		memset(eth->ppu_tun_d04_prog, 0, sizeof(eth->ppu_tun_d04_prog));
+@@ -8428,6 +8512,14 @@
+ 				hi[2] = 0x0500c09c;
+ 				lo[2] = 0x0000852b;
+ 			}
++			/* ZX279129 (8K PPU IRAM) throws mf_bt_exception_code=5
++			 * on PC 1999's fused SMMU0 SDT 0x03 lookup during CPU TX.
++			 */
++			if (eth->ppu_iram_8k && i == 1996 &&
++			    hi[3] == 0x00180618 && lo[3] == 0x00620533) {
++				hi[3] = 0;
++				lo[3] = 0;
++			}
+ 			ret = zx279133_ppu_inst_block(eth, i, lo, hi);
+ 			if (ret)
+ 				goto out_gate;
+@@ -8444,8 +8536,8 @@
+ 	 * SRAM: PC 12208..12287 on ZX279133 (12K) vs PC 16304..16383 on
+ 	 * ZX279132 (16K, per g7615-ct np.ko np_downlaod_mcode @ 0x95940).
+ 	 */
+-	tail_base = eth->is_zx279132 ?
+-		    ZX279132_PPU_OEM_TAIL_START : ZX279133_PPU_OEM_TAIL_START;
++	tail_base = eth->is_zx279132 ? ZX279132_PPU_OEM_TAIL_START :
++		    (eth->ppu_iram_8k ? 8112U : ZX279133_PPU_OEM_TAIL_START);
+ 	p = fw->data + 8 * inst_num - 624;
+ 	for (i = 0; i < 80; i += 4) {
+ 		for (entry = 0; entry < 4; entry++) {
+@@ -8488,8 +8580,7 @@
+ 			if (ret)
+ 				goto out_gate;
+ 		}
+-		if (eth->is_zx279132 ||
+-		    of_machine_is_compatible("zte,zx279133-sr7010")) {
++		if (eth->is_zx279132) {
+ 			ret = zx279132_ppu_prolog_prepare(eth, fw);
+ 			if (ret)
+ 				goto out_gate;
+@@ -9144,12 +9235,17 @@
+ int zx279133_native_sdt128_io(struct zx279133_eth *eth, u32 sdt, u32 index,
+ 			      u32 *data, bool write)
+ {
++	const u32 (*sdt_table)[4] = eth->ppu_iram_8k ?
++		zx279129_core_sdt_info : zx279133_core_sdt_info;
++	unsigned int sdt_count = eth->ppu_iram_8k ?
++		ARRAY_SIZE(zx279129_core_sdt_info) :
++		ARRAY_SIZE(zx279133_core_sdt_info);
+ 	u32 base = zx279133_smmu0_eram_start(eth);
+ 	unsigned int i;
+ 
+ 	/* Match se_sdt_create's configured allocation, not an OEM BSS pointer. */
+-	for (i = 0; i < ARRAY_SIZE(zx279133_core_sdt_info); i++) {
+-		const u32 *entry = zx279133_core_sdt_info[i];
++	for (i = 0; i < sdt_count; i++) {
++		const u32 *entry = sdt_table[i];
+ 		u32 bits, depth, sdt_base;
+ 
+ 		if (entry[0] == 0x34 && !eth->zx201_tagging)
+--- a/drivers/net/ethernet/zte/zx279133-native.c
++++ b/drivers/net/ethernet/zte/zx279133-native.c
+@@ -326,7 +326,8 @@
+ 	ret = zx279133_native_plcr_io(eth, PLCR_BASE, &base, false);
+ 	if (ret)
+ 		return ret;
+-	if (mode != 3 || base != (eth->is_zx279132 ? PLCR_ZX279132_BASE : PLCR_CONFIGURED_BASE))
++	if (mode != 3 || base != (eth->is_zx279132 ? PLCR_ZX279132_BASE :
++				  (eth->ppu_iram_8k ? 36864U : PLCR_CONFIGURED_BASE)))
+ 		return -ESTALE;
+ 	return zx279133_native_eram_io(eth, base + id, words, write);
+ }
+
+--- a/drivers/net/ethernet/zte/zx279133-netdev.c
++++ b/drivers/net/ethernet/zte/zx279133-netdev.c
+@@ -2990,7 +2990,8 @@
+ 		if (ret)
+ 			goto out_unlock;
+ 		did_hw = true;
+-	} else if (READ_ONCE(eth->phys_ports[port_idx].ndev)) {
++	}
++	if (READ_ONCE(eth->phys_ports[port_idx].ndev)) {
+ 		u8 hw_port = eth->phys_ports[port_idx].hw_port;
+ 		u8 mac_idx = eth->phys_ports[port_idx].mac_index;
+ 
+--- a/drivers/pci/controller/dwc/pcie-zx279133.c
++++ b/drivers/pci/controller/dwc/pcie-zx279133.c
+@@ -127,6 +127,7 @@
+ 	struct clk		*ref_clk;
+ 	struct reset_control	*phy_rst;
+ 	struct gpio_descs	*power_gpios;
++	struct gpio_desc	*perst_gpio;
+ 	phys_addr_t		csr_phys;
+ 	phys_addr_t		msi_phys;
+ 	u32			perst_off;
+@@ -891,6 +892,8 @@
+ 	writel(val & ~ZX_SYS_PERST_RELEASE, pcie->sys_base + ZX_SYS_PCIE0_PERST);
+ 	val = readl(pcie->sys_base + ZX_SYS_PCIE_2000_PERST);
+ 	writel(val & ~ZX_SYS_PERST_RELEASE, pcie->sys_base + ZX_SYS_PCIE_2000_PERST);
++	if (pcie->perst_gpio)
++		gpiod_set_value_cansleep(pcie->perst_gpio, 1);
+ 
+ 	/* Pulse TOPCRM + 0x60 BIT(6) low 500 us -> high 500 us */
+ 	zx279133_pcie_phy_reset_pulse(pcie, 0, 0);
+@@ -943,6 +946,8 @@
+ 	writel(val | ZX_SYS_PERST_RELEASE, pcie->sys_base + ZX_SYS_PCIE0_PERST);
+ 	val = readl(pcie->sys_base + ZX_SYS_PCIE_2000_PERST);
+ 	writel(val | ZX_SYS_PERST_RELEASE, pcie->sys_base + ZX_SYS_PCIE_2000_PERST);
++	if (pcie->perst_gpio)
++		gpiod_set_value_cansleep(pcie->perst_gpio, 0);
+ 
+ 	zx279133_phy_cold_boot = true;
+ 	zx279133_phy_initialized = true;
+@@ -1390,6 +1395,12 @@
+ 		return dev_err_probe(dev, PTR_ERR(pcie->power_gpios),
+ 				     "failed to get vendor-power gpios\n");
+ 
++	pcie->perst_gpio = devm_gpiod_get_optional(dev, "reset",
++						   GPIOD_OUT_HIGH);
++	if (IS_ERR(pcie->perst_gpio))
++		return dev_err_probe(dev, PTR_ERR(pcie->perst_gpio),
++				     "failed to get reset gpio\n");
++
+ 	/* Support legacy OEM capitalized "Dbi" resource name if present */
+ 	if (!platform_get_resource_byname(pdev, IORESOURCE_MEM, "dbi")) {
+ 		res = platform_get_resource_byname(pdev, IORESOURCE_MEM, "Dbi");
+--- a/drivers/phy/zte/phy-zx279133-pon-serdes.c
++++ b/drivers/phy/zte/phy-zx279133-pon-serdes.c
+@@ -62,6 +62,24 @@
+ 	u32 saved_pll_cfg1;
+ 	bool configured;
+ 	bool powered;
++	bool is_zx279129;
++};
++
++/* ZX279129 (SR7010) recovered 2.5GBASE-X profile from plat_132.ko mode_eth_2p5gbase_x_cfg(). */
++static const u32 zx279129_pon_serdes_2500basex_profile[] = {
++	0x00070004, 0x000040a0, 0x00008009, 0x1f500000,
++	0x00000004, 0x00194000, 0x00000000, 0x00000220,
++	0x80000200, 0x00000000, 0x00000010, 0x00000421,
++	0x00000000, 0x00000000, 0x00000000, 0x00000000,
++	0x05a85100, 0x00000000, 0x04040b6a, 0x80002200,
++	0x00000604, 0x00000400, 0x00000080, 0x00000000,
++	0x200554a8, 0x3de49092, 0x01000000, 0xc0003700,
++	0xa9004000, 0x10108000, 0x000000da, 0xf20000c8,
++	0x10371037, 0x01000200, 0x00020001, 0x10000000,
++	0x00004000, 0x00000000, 0x000000ff, 0x33333300,
++	0x33333333, 0x00333333, 0x20000818, 0x0000201c,
++	0x0000000c, 0x01000000, 0x00000080, 0x00010000,
++	0x00000000,
+ };
+ 
+ /* CPU133 mode 9 and mode 15 share this recovered 2.5GBASE-X profile. */
+@@ -102,18 +120,23 @@
+ 	0x00000000,
+ };
+ 
++static_assert(ARRAY_SIZE(zx279129_pon_serdes_2500basex_profile) ==
++	      ZX279133_PON_SERDES_PROFILE_WORDS);
+ static_assert(ARRAY_SIZE(zx279133_pon_serdes_2500basex_profile) ==
+ 	      ZX279133_PON_SERDES_PROFILE_WORDS);
+ static_assert(ARRAY_SIZE(zx279133_pon_serdes_sgmii_profile) ==
+ 	      ZX279133_PON_SERDES_PROFILE_WORDS);
+ 
+-static const u32 *zx279133_pon_serdes_profile(phy_interface_t interface)
++static const u32 *zx279133_pon_serdes_profile(struct zx279133_pon_serdes *priv,
++					      phy_interface_t interface)
+ {
+ 	switch (interface) {
+ 	case PHY_INTERFACE_MODE_SGMII:
+ 		return zx279133_pon_serdes_sgmii_profile;
+ 	case PHY_INTERFACE_MODE_2500BASEX:
+-		return zx279133_pon_serdes_2500basex_profile;
++		return priv->is_zx279129 ?
++		       zx279129_pon_serdes_2500basex_profile :
++		       zx279133_pon_serdes_2500basex_profile;
+ 	default:
+ 		return NULL;
+ 	}
+@@ -263,7 +286,7 @@
+ 		goto out_unlock;
+ 	}
+ 
+-	profile = zx279133_pon_serdes_profile(priv->interface);
++	profile = zx279133_pon_serdes_profile(priv, priv->interface);
+ 	if (!profile) {
+ 		dev_err(priv->dev, "unsupported SerDes interface %s\n",
+ 			phy_modes(priv->interface));
+@@ -385,6 +408,8 @@
+ 		return -ENOMEM;
+ 
+ 	priv->dev = dev;
++	priv->is_zx279129 = of_device_is_compatible(dev->of_node,
++						    "zte,zx279129-pon-serdes");
+ 	mutex_init(&priv->lock);
+ 
+ 	priv->serdes = devm_platform_ioremap_resource_byname(pdev, "serdes");
+@@ -433,6 +458,7 @@
+ }
+ 
+ static const struct of_device_id zx279133_pon_serdes_of_match[] = {
++	{ .compatible = "zte,zx279129-pon-serdes" },
+ 	{ .compatible = "zte,zx279133-pon-serdes" },
+ 	{ }
+ };

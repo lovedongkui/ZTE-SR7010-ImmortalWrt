@@ -1,0 +1,14 @@
+#!/bin/sh
+# ZX279129 boards (ZTE ZXSLC SR7010) are built on the shared zte/zx279133
+# family subtarget. Report the actual SoC in the release files so that
+# LuCI's "Target Platform" row (procd system board -> release.target,
+# sourced from OPENWRT_BOARD in /usr/lib/os-release) shows zte/zx279129
+# instead of the build-target slug. /etc/openwrt_release (DISTRIB_TARGET)
+# is updated as well for legacy consistency. Display-only and idempotent;
+# the apk/opkg repository URLs of this custom target never point at a
+# hosted zx27913x repository, so nothing functional depends on the old
+# values.
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = "zte,zx279129-sr7010" ] || exit 0
+sed -i 's|^OPENWRT_BOARD="zte/zx279133"|OPENWRT_BOARD="zte/zx279129"|' /usr/lib/os-release
+sed -i "s|^DISTRIB_TARGET='zte/zx279133'|DISTRIB_TARGET='zte/zx279129'|" /etc/openwrt_release
+exit 0

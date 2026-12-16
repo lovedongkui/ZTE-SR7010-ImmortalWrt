@@ -1,0 +1,353 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * Device Tree for ZTE ZXSLC SR7010 (巡天 BE3600 Pro 青云版)
+ *
+ * Verified from stock OEM firmware dump, stock DTS, and live dmesg:
+ *  - SoC:   ZX279129 (dual Cortex-A53, 256 MiB RAM, ttyAMA0 @ 115200)
+ *  - Flash: 128 MiB SPI-NAND (128 KiB eraseblock, 2 KiB page, 1-bit bus)
+ *           Dual 45 MiB slots: firmware-slot1 @ 0x0800000, firmware-slot2 @ 0x3500000
+ *           Plugin @ 0x6200000 (30 MiB)
+ *  - Wi-Fi: MediaTek MT7993 / MT7990 (PCIe0 @ 0x15200000, Gen2 x2, pci14c3,7993)
+ *           7680-byte EEPROM extracted from mtd3_wifi JFFS2 "caldata"
+ *  - Wired: 1x 2.5G WAN (XMAC1 / xpcs1 / pon_serdes / mdio1 phy1 ZX279051 0x84b9)
+ *           3x 1G LAN (SMAC0..2 / internal GEPHY @ mdio0 0xa, 0xb, 0xc)
+ */
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/leds/common.h>
+
+#include "zx279133.dtsi"
+
+/ {
+	model = "ZTE ZXSLC SR7010";
+	compatible = "zte,zx279129-sr7010", "zte,zx279129", "zte,zx279133";
+
+	aliases {
+		serial0 = &uart0;
+		watchdog0 = &watchdog0;
+		watchdog1 = &watchdog1;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x0 0x10000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/*
+		 * ZX279129 factory layout: the NPU microcode (129 image) walks the
+		 * 32 MiB SE-DDR hash pool at 0x8e050000..0x8fffffff via SMMU1, so
+		 * the region must stay at its factory address/size. The smaller
+		 * pools move below the kernel-free window to make room for it.
+		 */
+		idm_reserved: buffer@8d700000 {
+			reg = <0x0 0x8d700000 0x0 0x00a00000>;
+			no-map;
+		};
+
+		se_hash_reserved: buffer@8e100000 {
+			reg = <0x0 0x8e100000 0x0 0x01000000>;
+			no-map;
+		};
+
+		bmu_reserved: buffer@8f100000 {
+			reg = <0x0 0x8f100000 0x0 0x00f00000>;
+			no-map;
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_status_green: status-green {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_STATUS;
+			gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+			default-state = "on";
+		};
+
+		led_status_red: status-red {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_FAULT;
+			gpios = <&gpio0 4 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+	};
+
+	cpus {
+		cpu@0 {
+			/delete-property/ cpu-supply;
+			/delete-property/ operating-points-v2;
+		};
+
+		cpu@1 {
+			/delete-property/ cpu-supply;
+			/delete-property/ operating-points-v2;
+		};
+	};
+
+	thermal-zones {
+		soc-thermal {
+			thermal-sensors = <&pvt>;
+		};
+	};
+};
+
+&topcrm {
+	compatible = "zte,zx279132-topcrm", "zte,zx279133-topcrm", "syscon";
+};
+
+&pinctrl {
+	status = "disabled";
+};
+
+&gpio0 {
+	/delete-property/ gpio-ranges;
+};
+
+&gpio1 {
+	/delete-property/ gpio-ranges;
+};
+
+&gpio2 {
+	/delete-property/ gpio-ranges;
+};
+
+&gpio3 {
+	/delete-property/ gpio-ranges;
+};
+
+&gpio4 {
+	status = "disabled";
+};
+
+&pwm {
+	status = "disabled";
+};
+
+&cpu_regulator {
+	status = "disabled";
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&pvt {
+	status = "okay";
+};
+
+&pon_serdes {
+	compatible = "zte,zx279129-pon-serdes", "zte,zx279133-pon-serdes";
+	status = "okay";
+};
+
+&xpcs1 {
+	status = "okay";
+};
+
+&mdio0 {
+	status = "okay";
+
+	phy10: ethernet-phy@a {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0xa>;
+	};
+
+	phy11: ethernet-phy@b {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0xb>;
+	};
+
+	phy12: ethernet-phy@c {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0xc>;
+	};
+
+	/* ZX279051 2.5G WAN PHY: verified live at address 1 on THIS board's
+	 * mdio0 (C45 MMD7 DEVID1 = 0x84b9, VEND2 window answers). The SR7110
+	 * reference DTS places its pon_serdes PHY on mdio1 - that does NOT
+	 * apply to the SR7010 board wiring. */
+	zx279051_0: ethernet-phy@1 {
+		compatible = "ethernet-phy-id0000.84b9";
+		reg = <1>;
+		max-speed = <2500>;
+	};
+};
+
+&mdio1 {
+	status = "okay";
+};
+
+&nppt {
+	label = "wan";
+	zte,direct-multi-port;
+	zte,primary-xmac = <1>;
+	zte,primary-hw-port = <6>;
+	nvmem-cells = <&factory_mac>;
+	nvmem-cell-names = "mac-address";
+	memory-region = <&bmu_reserved>, <&se_hash_reserved>, <&idm_reserved>;
+	memory-region-names = "bmu", "se-hash", "idm";
+	/delete-property/ assigned-clocks;
+	/delete-property/ assigned-clock-rates;
+	/delete-property/ zte,lan-pcs-handle;
+	phy-mode = "2500base-x";
+	pcs-handle = <&xpcs1>;
+	phys = <&pon_serdes>;
+	phy-names = "serdes";
+	phy-handle = <&zx279051_0>;
+	status = "okay";
+
+	direct_ge_ports: ge-ports {
+		compatible = "zte,zx279133-direct-ge-ports", "zte,zx279133-sg351-ge-ports";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		port@0 {
+			reg = <0>;
+			label = "lan1";
+			phy-handle = <&phy10>;
+			phy-mode = "gmii";
+		};
+
+		port@1 {
+			reg = <1>;
+			label = "lan2";
+			phy-handle = <&phy11>;
+			phy-mode = "gmii";
+		};
+
+		port@2 {
+			reg = <2>;
+			label = "lan3";
+			phy-handle = <&phy12>;
+			phy-mode = "gmii";
+		};
+	};
+};
+
+&msi0 {
+	status = "okay";
+};
+
+&pcie0 {
+	num-lanes = <2>;
+	max-link-speed = <2>;
+	clocks = <&topcrm ZX279133_TOPCRM_CLK_PCIE_PCLK>,
+		 <&topcrm ZX279133_TOPCRM_CLK_PCIE_CCI_ACLK>;
+	clock-names = "pclk", "cci_aclk";
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+	vendor-power-gpios = <&gpio0 9 GPIO_ACTIVE_HIGH>,
+			     <&gpio1 2 GPIO_ACTIVE_HIGH>,
+			     <&gpio2 13 GPIO_ACTIVE_HIGH>,
+			     <&gpio1 4 GPIO_ACTIVE_HIGH>;
+	reset-gpios = <&gpio1 6 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	pcie@0,0 {
+		device_type = "pci";
+		reg = <0 0 0 0 0>;
+		#address-cells = <3>;
+		#size-cells = <2>;
+		ranges;
+
+		wifi@0,0 {
+			compatible = "pci14c3,7993";
+			reg = <0 0 0 0 0>;
+			mediatek,eeprom-data = /incbin/("sr7010-mt7990-eeprom.bin");
+		};
+	};
+};
+
+&watchdog1 {
+	status = "disabled";
+};
+
+&spifc {
+	/delete-property/ pinctrl-names;
+	/delete-property/ pinctrl-0;
+	spi-max-frequency = <50000000>;
+	status = "okay";
+
+	flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		partitions-only;
+		spi-max-frequency = <50000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <1>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "bootloader";
+				reg = <0x0000000 0x0100000>;
+				read-only;
+			};
+
+			partition@100000 {
+				label = "tags";
+				reg = <0x0100000 0x0100000>;
+				read-only;
+
+				nvmem-layout {
+					compatible = "zte,sr1010-tags";
+
+					factory_mac: mac-address {
+					};
+
+					factory_lan_mac: mac-address-lan {
+					};
+				};
+			};
+
+			partition@200000 {
+				label = "wifi";
+				reg = <0x0200000 0x0200000>;
+				read-only;
+			};
+
+			partition@400000 {
+				label = "usercfg";
+				reg = <0x0400000 0x0200000>;
+				read-only;
+			};
+
+			partition@600000 {
+				label = "defcfg";
+				reg = <0x0600000 0x0200000>;
+				read-only;
+			};
+
+			partition@800000 {
+				label = "firmware-slot1";
+				reg = <0x0800000 0x2d00000>;
+			};
+
+			partition@3500000 {
+				label = "firmware-slot2";
+				reg = <0x3500000 0x2d00000>;
+			};
+
+			partition@6200000 {
+				label = "Plugin";
+				reg = <0x6200000 0x1e00000>;
+			};
+		};
+	};
+};

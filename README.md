@@ -1,0 +1,98 @@
+# ZTE ZXSLC SR7010（巡天 BE3600 Pro 青云版）ImmortalWrt 适配
+
+基于上游 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（ImmortalWrt 25.12 + Linux 7.3.8）完成的中兴 **ZXSLC SR7010（巡天 BE3600 Pro 青云版，SoC ZX279129）** 开源内核与固件适配。部分内容（PCIe 上电时序驱动、`zte-fwslot` 多板识别、`02_network` 端口发现、`mkfw` 打包脚本等）沿用同一作者的 [ZTE-SR7110-ImmortalWrt](https://github.com/lovedongkui/ZTE-SR7110-ImmortalWrt)（BE5100 Pro+ / ZX279133）适配仓库，并在其基础上完成了 ZX279129 的芯片级差异适配。
+
+> ZX279129 与 ZX279133 同族但存在关键差异：仅 8K 条 PPU 指令 SRAM、SE SMMU0 的 ERAM/PLCR/STAT 布局不同、NPU 微码独立（本仓库携带 `zx279129-npu.bin`）。全部差异均通过 `eth->ppu_iram_8k` / `zte,zx279129-*` 兼容串严格隔离，对上游 SR1010 / SR7110 / G7615 等机型零影响。
+
+## 硬件规格与适配状态
+
+| 项目 | 硬件规格 | 适配状态 |
+|---|---|---|
+| SoC | ZTE ZX279129（双核 Cortex-A53，256 MiB DDR3） | ✅ 正常 |
+| 内存 | 移除原厂 32 MiB `se_ddr_reserved`，可用内存 165 → **197 MiB** | ✅ 正常 |
+| 闪存 | 128 MiB Winbond SPI-NAND（双 45 MiB 系统槽位 + 30 MiB `Plugin`） | ✅ 正常 |
+| 1G LAN1..LAN3 | `SMAC0..2` + 内置 GEPHY（`mdio0` `0xa..0xc`） | ✅ 千兆双向 / SSH / LuCI 实测通过 |
+| 2.5G WAN | `XMAC1` + `pon_serdes`（ZX279129 专属 2.5GBASE-X profile）+ `ZX279051 @ mdio0:01` | ✅ 2.5Gbps/Full + DHCP + NAT 上网实测通过 |
+| Wi-Fi 7 | MediaTek MT7993 / MT7990（PCIe Gen2 x2，2.4G + 5G） | ✅ 冷启动全自动 `link up` + 驱动注册 `phy0` 实测通过 |
+| 双槽位切换 | `zte-fwslot` + `sysupgrade`（Slot 0 `0x800000` / Slot 1 `0x3500000`） | ✅ 原生双槽无缝升级 / 回滚实测通过 |
+| 共享 Overlay | `Plugin`（JFFS2）自动挂载为 `/overlay/.owrt`，配置跨固件持久化 | ✅ 实测通过 |
+| 温度传感器 | `zx279133-pvt`（`/sys/class/thermal/thermal_zone0/temp`） | ✅ 实测通过 |
+| 状态灯 | 绿色状态灯（`gpio0 5`）/ 红色故障灯（`gpio0 4`） | ✅ 正常 |
+
+## 仓库目录结构
+
+- `firmware/`：编译好的 `sysupgrade` 成品固件及 `SHA256SUMS`（含中文 LuCI 界面）
+- `zwrt-overlay/`：面向 `fxfall/ZWRT`（基于 commit `7e5ef9d`）的完整适配补丁与新增文件
+  - `zwrt-sr7010-modified.patch`：对上游已有文件的修改（`zte-fwslot`、`platform.sh`、`routers.mk`、`image/Makefile`、`02_network`、内核补丁 `210/240/242/729` 等）
+  - `target/linux/zte/files/arch/arm64/boot/dts/zte/zx279129-sr7010.dts`：SR7010 设备树（注意：本机 WAN PHY `ZX279051` 实测在 **mdio0@1**，与 SR7110 的 mdio1 布局不同，勿照抄）
+  - `target/linux/zte/zx279133/base-files/etc/uci-defaults/15_fix_zx279129_target_platform`：首次启动把 LuCI「目标平台」显示修正为 `zte/zx279129`（改写 procd 实际读取的 `/usr/lib/os-release: OPENWRT_BOARD` 及 `/etc/openwrt_release: DISTRIB_TARGET`，per-board 幂等，仅显示用途）
+  - `target/linux/zte/patches-7.3/736-net-zx279129-sr7010-support.patch`：ZX279129 核心支持补丁（8K PPU IRAM 越界保护、129 专属 SE SMMU0 ERAM/PLCR/STAT 布局、CPU TX 异常指令修复、`reset-gpios`、`zte,zx279129-pon-serdes` 2.5G profile）
+  - `target/linux/zte/mkfw/sr7010-mkfw.py`：SR7010 双槽固件打包与 U-Boot 内存窗口补丁脚本
+  - `package/firmware/zte/flies/`：`sr7010-uboot.bin`（带串口/鉴权解锁补丁的 stage-2 U-Boot）、`sr7010-header.bin`（版本头模板）、`zx279129-npu.bin`（129 专属 NPU 微码）
+  - `Dockerfile.zwrt`：Ubuntu 24.04 编译环境镜像定义
+- `tools/`：
+  - `config_sr7010_telnet_clean.bin`：已彻底脱敏的通用开启 Telnet 配置包（导入后 Web 后台 `admin/admin`，Telnet `root` / `abc123!@#`）
+  - `zte-fwslot-sr7010`：静态编译的原厂系统兼容刷机工具（用于原厂 Telnet 首次刷入备用槽位；命令：`info` / `check` / `flash`）
+  - `uart.py`：零依赖 Python 串口终端脚本（TTL 救砖用，115200 8N1）
+
+## 快速刷机说明
+
+> ⚠️ **刷机前务必备份原厂全部分区（尤其是 `tags` 与 `wifi`）！本固件设备树已将二者设为只读，但备份永远是你自己的责任。**
+
+### 0. 开启原厂永久 Root Telnet（无拆机）
+1. 登录 SR7010 原厂 Web 管理后台（默认 `http://192.168.5.1`），进入 **路由设置 → 恢复备份配置**，上传 `tools/config_sr7010_telnet_clean.bin` 并等待重启。
+2. 重启后：
+   - 原厂 Web 后台默认密码为 `admin`（Wi-Fi 名称/密码恢复机身标签默认值）；
+   - 使用任意终端（Windows 可用 PowerShell `telnet` / PuTTY / MobaXterm，Linux/macOS 直接 `telnet`）连接 `192.168.5.1` 端口 `23`：账号 `root`，密码 `abc123!@#`。
+
+### 1. 首次从原厂系统刷入（通过原厂 Telnet）
+在电脑的仓库目录下启动临时 HTTP 服务（如 `python3 -m http.server 8000`），然后在路由器 Telnet 中下载 `tools/zte-fwslot-sr7010` 和 `firmware/sr7010-immortalwrt-25.12-sysupgrade.bin` 到 `/tmp/` 后执行：
+```sh
+cd /tmp
+wget http://<电脑IP>:8000/tools/zte-fwslot-sr7010
+wget http://<电脑IP>:8000/firmware/sr7010-immortalwrt-25.12-sysupgrade.bin
+chmod +x zte-fwslot-sr7010
+./zte-fwslot-sr7010 info
+./zte-fwslot-sr7010 check sr7010-immortalwrt-25.12-sysupgrade.bin
+./zte-fwslot-sr7010 flash sr7010-immortalwrt-25.12-sysupgrade.bin
+reboot
+```
+**双槽位启动机制说明**：SR7010 的 U-Boot 并非固定从 A 槽或 B 槽启动，而是开机时同时读取 Slot 0（A 槽 `0x800000`）与 Slot 1（B 槽 `0x3500000`）的固件头，**自动启动 `serial` 序号更大的有效槽位**。`zte-fwslot flash` 会自动写入当前未运行的备用槽位，并将其 `serial` 设为当前最大值 + 1，因此重启后自动进入新固件，原厂系统完整保留在另一槽位作为出厂备份。
+
+> ⚠️ **注意**：正因如此，`zte-fwslot flash` / `sysupgrade` **总是写入当前未运行的另一槽位**。若你当前已在 ImmortalWrt 内运行、而另一槽位还躺着原厂系统，在线升级会覆盖原厂槽位——想保留原厂备份请在原厂侧完成首次刷机，或先自行备份该槽位。
+
+### 2. 已在 ImmortalWrt 内在线升级
+直接在 LuCI 网页 **系统 → 备份与升级 → 刷写新固件** 上传 `.bin`（勾选「保留配置」），或在 SSH 执行：
+```sh
+sysupgrade /tmp/sr7010-immortalwrt-25.12-sysupgrade.bin
+```
+共享 Overlay 会自动保留你的全部配置（并在检测到根文件系统更换时只保留设置、清理陈旧文件）。
+
+### 3. TTL 救砖（可选保险）
+本固件内置的 stage-2 U-Boot 已解锁串口与免密命令行（`serial=open`、`auth_required=0`）。若新固件无法启动，接 TTL（115200 8N1，可用 `tools/uart.py`）在 U-Boot `=> ` 提示符下擦除 B 槽即可 100% 退回另一槽位（原厂）：
+```sh
+mtd erase.spread spi-nand0 0x3500000 0x2d00000
+reset
+```
+
+### 4. 旁路由用户注意
+如内网接有旁路由（单臂非对称路由），建议在 **网络 → 防火墙** 中关闭「软件流量分载」与「硬件流量分载」（`flow_offloading=0`、`flow_offloading_hw=0`），避免 NPU 硬件流卸载导致非对称回包被丢弃。
+
+## 从源码复现编译
+
+```bash
+git clone --depth=1 https://github.com/fxfall/ZWRT.git
+cd ZWRT
+git apply /path/to/zwrt-overlay/zwrt-sr7010-modified.patch
+cp -r /path/to/zwrt-overlay/{target,package} ./
+# 在配置中选择 Target: zte/zx279133 -> Profile: ZTE ZXSLC SR7010 后编译
+make -j$(nproc)
+```
+> 注：`zte/zx279133` 是 ZX27913x 家族（SR1010 / SR7110 / SR7010 / G7615 …）共用的构建子目标目录，ZX279129 的全部差异都在设备层（`zx279129-sr7010.dts`、`zte,zx279129-*` 兼容串、129 NPU 微码）实现，因此无需也不应改动 subtarget。为避免 UI 误导，固件内置 `uci-defaults` 脚本会在首次启动时把 `/usr/lib/os-release` 的 `OPENWRT_BOARD`（procd `system board` 的数据源）与 `/etc/openwrt_release` 的 `DISTRIB_TARGET` 修正为 `zte/zx279129`（仅显示用途，per-board 幂等），因此 LuCI 概览页「目标平台」显示 **`zte/zx279129`**；menuconfig 的 Target/Subtarget 帮助文本也已按家族口径标注（ZX27913x，含 ZX279129/132/133），Target Profile「ZTE ZXSLC SR7010」的帮助文本明确标出本机 SoC 为 **ZX279129**。
+> 推荐使用 `zwrt-overlay/Dockerfile.zwrt` 构建 Docker 编译环境（`docker build -t zwrt-builder -f Dockerfile.zwrt .`），本仓库发布固件即在该环境中编译。
+
+## 致谢
+
+- [fxfall/ZWRT](https://github.com/fxfall/ZWRT)：提供完整的 ZX279133 开源内核、NPU 驱动、SerDes/XPCS 及 `zte-fwslot` 框架
+- [lovedongkui/ZTE-SR7110-ImmortalWrt](https://github.com/lovedongkui/ZTE-SR7110-ImmortalWrt)：本仓库的 PCIe 上电时序驱动（`242-pci`）、`02_network` 端口发现、`zte-fwslot` 多板识别与 `mkfw` 打包脚本均源自该 SR7110（BE5100 Pro+）适配仓库
+- [GaoYuCan/sr7100-openwrt](https://github.com/GaoYuCan/sr7100-openwrt)：参考同系列硬件与打包思路
