@@ -249,10 +249,10 @@ index 6aa1c41..7fb47a8 100644
  	$(STAGING_DIR_HOST)/bin/python3 \
  		$(TOPDIR)/target/linux/zte/mkfw/sr1010-mkfw.py \
 diff --git a/target/linux/zte/image/routers.mk b/target/linux/zte/image/routers.mk
-index 39ec062..e6c95b1 100644
+index 39ec062..d17eb85 100644
 --- a/target/linux/zte/image/routers.mk
 +++ b/target/linux/zte/image/routers.mk
-@@ -29,6 +29,31 @@ define Device/zte_zxslc-sr1010
+@@ -29,6 +29,32 @@ define Device/zte_zxslc-sr1010
  endef
  TARGET_DEVICES += zte_zxslc-sr1010
  
@@ -272,6 +272,7 @@ index 39ec062..e6c95b1 100644
 +	luci-app-zte-fwslot luci-i18n-zte-fwslot-zh-cn \
 +	npu-qos sqm-npu-policy luci-app-zte-sqm luci-i18n-zte-sqm-zh-cn \
 +	kmod-zte-direct-ge kmod-mt7996e kmod-mt7990-firmware wpad-mbedtls \
++	nlbwmon luci-app-nlbwmon luci-i18n-nlbwmon-zh-cn luci-lib-chartjs \
 +	dnsmasq-full ip-full firewall4 nftables-json iperf3 \
 +	luci-base luci-mod-admin-full luci-app-firewall luci-theme-bootstrap luci-theme-design \
 +	luci-proto-ipv6 luci-proto-ppp ppp ppp-mod-pppoe \

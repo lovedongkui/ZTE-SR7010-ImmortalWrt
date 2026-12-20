@@ -13,6 +13,11 @@
   - 修复后：默认 `aql_enable=1` 下 `tx bitrate` 正常报告 `1200.9 MBit/s`（`80MHz HE-MCS 11 HE-NSS 2`），无需禁用 `STA_REC_HW_AMSDU` 或关闭 AQL。
 - **补齐归档遗漏的 `735` 补丁**：新增 `zwrt-overlay/target/linux/zte/patches-7.3/735-net-zx279133-sr7110-dual-2g5.patch`。该补丁在非 PON 机型（SR7110 / SR7010）上正确置位 `ZX279133_ROUTE_CLK_EN`；缺少时从源码重编会导致 2.5G `wan` 口虽显示 `Link Up 2.5Gbps/Full` 但收发包均为 0。
 - **构建环境说明**：请确保源码与构建目录使用 `umask 022`（避免 `0700`/`0600` 权限导致 `ubusd` 或 `hostapd` 无法读取配置/模块）。
+- **流量统计与主题更新**：
+  - `DEVICE_PACKAGES` 新增 `nlbwmon`、`luci-app-nlbwmon`、`luci-i18n-nlbwmon-zh-cn`、`luci-lib-chartjs`（累积流量统计）；
+  - 新增 `zwrt-overlay/luci-patches/30_network.js`（替换 `feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/30_network.js`），移除重复 `poll.add` 并在进度条右侧直接显示 `Kbps/Mbps` 实时速率；
+  - 默认切换回 ImmortalWrt 原版 `luci-theme-bootstrap` 主题（移除 `luci-theme-design`）。
+  - 说明：纯 AP 模式（二层桥接、无 `wan` 接口、关闭 `dnsmasq`）下，概览页 WAN 速率条与 `luci.client-traffic`（仅统计 L3 `flowtable` 卸载流量）不会显示数据，路由模式 + 开启流量分载后正常生效。
 
 ## 硬件规格与适配状态
 
