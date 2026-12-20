@@ -1,0 +1,41 @@
+From: ZWRT Build <dev@zwrt.org>
+Subject: [PATCH] wifi: mt76: mt7996: process PPDU TXS with pid=0 for STA wcids
+
+On MT7990/MT7993, hardware-encapsulated 802.3 data frames skip host TXD
+generation when pid < MT_PACKET_ID_FIRST, so their PPDU TXS (format 2)
+reports arrive with pid=0. Previously mt7996_mac_add_txs() dropped every
+entry with pid < MT_PACKET_ID_NO_SKB, leaving wcid->rate stuck at the
+6.0 MBit/s OFDM rate reported by management/EAPOL frames. That caused
+mac80211 AQL (aql_enable=1) to vastly overestimate packet airtime
+(~2000 us per 1500B frame), hitting the 12000 us BE limit and starving
+A-MPDU aggregation down to ~80 Mbps.
+
+Allow PPDU-format (2) TXS events with pid < MT_PACKET_ID_NO_SKB when
+they belong to a station wcid, so wcid->rate and TX rate statistics stay
+accurate without affecting non-STA (beacon/group) wcids.
+---
+--- a/mt7996/mac.c
++++ b/mt7996/mac.c
+@@ -1623,18 +1623,19 @@ static void mt7996_mac_add_txs(struct mt
+ 	struct mt76_wcid *wcid;
+ 	__le32 *txs_data = data;
+ 	u16 wcidx;
+-	u8 pid;
++	u8 pid, fmt;
+ 
+ 	wcidx = le32_get_bits(txs_data[2], MT_TXS2_WCID);
+ 	pid = le32_get_bits(txs_data[3], MT_TXS3_PID);
++	fmt = le32_get_bits(txs_data[0], MT_TXS0_TXS_FORMAT);
+ 
+-	if (pid < MT_PACKET_ID_NO_SKB)
++	if (pid < MT_PACKET_ID_NO_SKB && fmt != 2)
+ 		return;
+ 
+ 	rcu_read_lock();
+ 
+ 	wcid = mt76_wcid_ptr(dev, wcidx);
+-	if (!wcid)
++	if (!wcid || (pid < MT_PACKET_ID_NO_SKB && !wcid->sta))
+ 		goto out;
+ 
+ 	mt7996_mac_add_txs_skb(dev, wcid, pid, txs_data);
