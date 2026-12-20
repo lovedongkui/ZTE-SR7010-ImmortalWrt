@@ -1,0 +1,191 @@
+curl -s --data-binary @/etc/mcode_129/mcode_mtk7992.bin http://192.168.5.99:
+37165/mcode_mtk7992.bin && echo MCODE_FILE_OK; dmesg | grep -iE "pcie|gpio|mcode
+|npu|bmu|se_|idm|reserved|ddr" | head -n 50 2>/dev/null || dmesg | grep -iE "pci
+e|gpio|mcode|bmu|se_|idm|ddr"; echo __END__
+MCODE_FILE_OK
+modename:bbx    addr:8e100000   size:000f4000,8
+idm    :off:8e200000, size:700000B,620000B
+seddr  :off:8ea00000, size:0B
+bmu    :off:8ea00000, size:700000B,68c000B
+Kernel command line: console=ttyAMA0,115200n8 root=/dev/mtdblock8 ro rootfstype=jffs2 mem=256M serial=close pcie_pme=nomsi
+clk_common: func of_zx_clk_parse_pll nr rate is 11 
+BMU_TOTAL_SIZE=68c000,zte13x_arch_early_init
+IDM_TOTAL_SIZE=620000,zte13x_arch_early_init
+__sysctrl_base=0x0,__gpio_base=0xffffffc0093ad000,
+zxic-pinctrl 10e20000.pinctrl: invalid pin list in gpio-range node
+10d0d000.serial: ttyAMA0 at MMIO 0x10d0d000 (irq = 13, base_baud = 0) is a PL011 rev1
+gpio gpiochip0: (10d10000.gpio): not an immutable chip, please consider fixing it!
+zx_gpio 10d10000.gpio: ZX GPIO chip registered
+gpio gpiochip1: (10d10040.gpio): not an immutable chip, please consider fixing it!
+zx_gpio 10d10040.gpio: ZX GPIO chip registered
+gpio gpiochip2: (10d10080.gpio): not an immutable chip, please consider fixing it!
+zx_gpio 10d10080.gpio: ZX GPIO chip registered
+gpio gpiochip3: (10d100c0.gpio): not an immutable chip, please consider fixing it!
+zx_gpio 10d100c0.gpio: ZX GPIO chip registered
+tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+##########u32CurrBaseAddress=f40000,0
+size=1940000,offset=f40000,rootfs_start_addr=f40000,1940000
+LedGpioInit <5>
+LedGpioInit <4>
+KeyGpioInit <3>
+KeyGpioInit <47>
+efuse_base is 0xffffffc0094b5000
+idm-intr0 is 22
+idm-intr1 is 23
+idm-intr2 is 24
+idm-intr3 is 25
+idm cci enable
+mode_eth_2p5gbase_x_cfg
+alloc idm reserved mem size 700000/521000
+idm_reserved_base is 8e200000
+idm buf cache len 2432
+idm jbuf cache len 10176
+pon_base_addr ffffffc00a000000
+pps_base_addr ffffffc00c000000
+nppt_base_addr ffffffc00e000000
+rgmii_base_addr ffffffc009d00000
+gmac_base_addr ffffffc00a080000
+xgmac_base_addr ffffffc00a040000
+np_crm_base_addr ffffffc00a240000
+xmac_pcs_base_addr ffffffc010000000
+woe_pre_init : woe_ddr_phy_start = 0. using woe_init()
+woe_init : ddr_memory_register
+zx_woe_ddr_probe : probe start
+creat ddr space for woe.
+zx_woe_ddr_probe: woe_ddr_start 0x8f100000, woe_ddr_size 0xf00000
+zx_woe_ddr_probe,86
+[WOE] woeParseGlobalCfg : en_tx_wr_wifi_base_addr= is 1
+[WOE] woeParseGlobalCfg : en_tx_rd_wifi_base_addr= is 0
+[WOE] woeParseGlobalCfg : en_rx_wr_wifi_base_addr= is 0
+[WOE] woeParseGlobalCfg : en_rx_rd_wifi_base_addr= is 0
+[WOE] woeParseGlobalCfg : rx_pri_release_ring_en= is 1
+[WOE] current reserved ddr addr 0x8f100000
+[WOE] woe_config: band 0 buf addr ring phyaddr 8f100000, size 4, num 4096
+[WOE] woe_config: band 0 buf ring phyaddr 8f104100, size 2048, num 2048
+[WOE] woe_config: band 0 cpu dmad ring phyaddr 8f504200, size 16, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8f50c300, size 76, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8f532400, size 76, num 2048
+[WOE] woe_config: band 0 woe token ring phyaddr 8f558500, size 2, num 7168
+[WOE] woe_config: tkpla ring phyaddr 8f55be00, size 8, num 4096
+[WOE] woe_config: band 1 buf addr ring phyaddr 8f563f00, size 4, num 4096
+[WOE] woe_config: band 1 buf ring phyaddr 8f568000, size 2048, num 4096
+[WOE] woe_config: band 1 cpu dmad ring phyaddr 8fd68100, size 16, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8fd70200, size 76, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8fd96300, size 76, num 2048
+[WOE] woe_config: band 1 woe token ring phyaddr 8fdbc400, size 2, num 7168
+[WOE] woe_config: tkpla ring phyaddr 8fdbfd00, size 8, num 4096
+[WOE] woePayloadAddrTokenMappingRingInit : init tkpla ring 0
+[WOE] woePayloadAddrTokenMappingRingInit : set tkpla 0 base addr to 0x8f55be00
+[WOE] woePayloadAddrTokenMappingRingInit : tkpla ring 0 wr is 0
+[WOE] woePayloadAddrTokenMappingRingInit : tkpla ring 0 rd is set to 0
+[WOE] woePayloadAddrTokenMappingRingInit : alloc 7168 elements for token 2 payload addr dict on band 0
+[WOE] woePayloadAddrTokenMappingRingInit : the range of buffer addr in band 0 is from 0x8f104100 to 0x8f503900
+[WOE] woePayloadAddrTokenMappingRingInit : init tkpla ring 1
+[WOE] woePayloadAddrTokenMappingRingInit : set tkpla 1 base addr to 0x8fdbfd00
+[WOE] woePayloadAddrTokenMappingRingInit : tkpla ring 1 wr is 0
+[WOE] woePayloadAddrTokenMappingRingInit : tkpla ring 1 rd is set to 0
+[WOE] woePayloadAddrTokenMappingRingInit : alloc 7168 elements for token 2 payload addr dict on band 1
+[WOE] woePayloadAddrTokenMappingRingInit : the range of buffer addr in band 1 is from 0x8f568000 to 0x8fd67800
+[WOE] woeTxBufferAndTxBufferAddrRingsInit : idm_woe_set_band_bp_ring_depth, band no 0, depth 4096
+[WOE] woe_tx_setup : tx buff and buff addr ring at band 0 init done
+[WOE] woeTxBufferAndTxBufferAddrRingsInit : idm_woe_set_band_bp_ring_depth, band no 1, depth 4096
+[WOE] woe_tx_setup : tx buff and buff addr ring at band 1 init done
+g_bmu_base_ddr  is 00000000168c4bc0
+ddr size(0x700000), bmu used(0x68c000)
+pp_bppe_pool_init: bppe_va_addr =0xffffff800ea00000, BPPE_PA_BASE = 0x8ea00000
+[WOE] woe_parse_capabilities : EXT_SERAM_NUM_USED_BY_WOE= is 0
+[WOE] woe_parse_capabilities : EXT_TOTAL_DESCRIPTOR_NUM_AVAILABLE= is 255
+[WOE] woe_parse_capabilities : EXT_ENABLE_ON_CHIP_WOE_DESCRIPTOR= is 1
+[WOE] woe_parse_capabilities : EXT_ON_CHIP_WOE_DESCRIPTOR_WATER_LINE= is 2000
+[WOE] woe_parse_capabilities : EXT_ENABLE_OFF_CHIP_WOE_DESCRIPTOR= is 1
+[WOE] woe_parse_capabilities : EXT_OFF_CHIP_WOE_DESCRIPTOR_WATER_LINE= is 8192
+desc_out_max 5d00, all_desc_in_max 3000, desc_in_max 3000,use_se_ram_total_num 2
+[TM][qmg_set_ram_init]input: cache_ctrl_req = 1, pkt_in_ddr_req = 1, des_ptr_req = 1, queue_head_req = 1, qmg_que_ptr_req = 1
+ddr space(start:0x8e900000, size:0x100000) for hash table
+ddr space(start:0x8ea00000, size:0x0) for ddr table
+zte-msi 1f000000.msi: zx pcie msi probe enter!!!!!!
+zte-msi 1f000000.msi: zx pcie msi 0 initail!!
+zte-msi 1f400000.msi: zx pcie msi probe enter!!!!!!
+zte-msi 1f400000.msi: zx pcie msi 1 initail!!
+zte,zx279129-pcie 15200000.pcie: zx6 pcie probe enter!!!!!!
+zte,zx279129-pcie 15200000.pcie: initialize 7990 mtk wifi power....
+zte,zx279129-pcie 15200000.pcie: host bridge /soc/pcie@15200000 ranges:
+zte,zx279129-pcie 15200000.pcie:       IO 0x002f000000..0x002f0fffff -> 0x002f000000
+zte,zx279129-pcie 15200000.pcie:      MEM 0x0020000000..0x002effffff -> 0x0020000000
+zte,zx279129-pcie 15200000.pcie:   IB MEM 0x0080000000..0x00bfffffff -> 0x0080000000
+zte,zx279129-pcie 15200000.pcie: Link down work initialization completed
+pcie@15200000:Initialize pcie's phy!!!
+pcie@15202000:Initialize pcie's phy!!!
+zte,zx279129-pcie 15200000.pcie: link up val = 0x51
+zte,zx279129-pcie 15200000.pcie: Link up, speed reg = 0xb0220000
+zte,zx279129-pcie 15200000.pcie: PCI host bridge to bus 0000:00
+pci_bus 0000:00: root bus resource [io  0x0000-0xfffff] (bus address [0x2f000000-0x2f0fffff])
+zte,zx279129-pcie 15200000.pcie: enable MSI ok
+pcieport 0000:00:00.0: PME: Signaling with IRQ 29
+pcieport 0000:00:00.0: AER: enabled with IRQ 29
+zte,zx279129-pcie 15200000.pcie: Request pcie link down irq [28] failed
+[WOE] woe_global_configuration : init anything related to wifi_base_addr
+[WOE] woe_parse_cfg : ring0_en= is 1
+[WOE] woe_parse_cfg : ring0_tx_wr_trigger_pktcnt= is 64
+[WOE] woe_parse_cfg : ring0_tx_wr_trigger_time= is 500
+[WOE] woe_parse_cfg : ring0_tx_wr_trigger_time= is 500
+[WOE] woe_parse_cfg : ring0_rx_rd_trigger_pktcnt= is 256
+[WOE] woe_parse_cfg : ring0_rx_rd_trigger_time= is 200000
+[WOE] woe_parse_cfg : ring0_wifi_dmad_depth= is 2048
+[WOE] woe_parse_cfg : ring0_rx_dmad_depth= is 1536
+[WOE] woe_parse_cfg : ring0_woe_txd_depth= is 8192
+[WOE] woe_parse_cfg : ring0_shaping_rate= is 0
+[WOE] woe_parse_cfg : read ring0_force_band_index= failed
+[WOE] woe_parse_cfg : ring0_map_tkplaring_no= is 0
+[WOE] woe_config_per_ring: tx dmad ring phyaddr 8fdc7e00, size 16, num 2048
+[WOE] woe_config_per_ring: woe txd ring phyaddr 8fdcff00, size 76, num 8192
+[WOE] woe_config_per_ring: rx dmad ring phyaddr 8fe68000, size 16, num 1536
+wlan_offload_init(325):WOE0[ffffffc009668000] init succ size(2048) addr(0x8fdc7e00) 
+[WOE] woe_parse_cfg : ring2_en= is 1
+[WOE] woe_parse_cfg : ring2_tx_wr_trigger_pktcnt= is 64
+[WOE] woe_parse_cfg : ring2_tx_wr_trigger_time= is 500
+[WOE] woe_parse_cfg : ring2_tx_wr_trigger_time= is 500
+[WOE] woe_parse_cfg : ring2_rx_rd_trigger_pktcnt= is 128
+[WOE] woe_parse_cfg : ring2_rx_rd_trigger_time= is 200000
+[WOE] woe_parse_cfg : ring2_wifi_dmad_depth= is 2048
+[WOE] woe_parse_cfg : ring2_rx_dmad_depth= is 1536
+[WOE] woe_parse_cfg : ring2_woe_txd_depth= is 8192
+[WOE] woe_parse_cfg : ring2_shaping_rate= is 0
+[WOE] woe_parse_cfg : read ring2_force_band_index= failed
+[WOE] woe_parse_cfg : ring2_map_tkplaring_no= is 1
+[WOE] woe_config_per_ring: tx dmad ring phyaddr 8fe6e100, size 16, num 2048
+[WOE] woe_config_per_ring: woe txd ring phyaddr 8fe76200, size 76, num 8192
+[WOE] woe_config_per_ring: rx dmad ring phyaddr 8ff0e300, size 16, num 1536
+wlan_offload_init(325):WOE2[ffffffc00966a000] init succ size(2048) addr(0x8fe6e100) 
+pause_bitmap_init: band_num=2, all_ac=68, per_ac=17, twt=18, pause=00000000f39caf37, twt_pause=0000000024bee88f
+IPv6: ADDRCONF(NETDEV_CHANGE): eth1: link becomes ready
+BSS0 TidMapping=0xff
+BSS1 TidMapping=0xff
+BSS2 TidMapping=0xff
+BSS3 TidMapping=0xff
+[WOE] woe_rx_dmad_ring_init : set base addr of dmad ring size to 85068000
+NICReadEEPROMParameters: MacAddrAdj=0x0
+(wlan0) command: create:group=0,addr=00:00:00:00:00:01
+mld_addr=00:00:00:00:00:01
+(wlan0) command: tsfrlink:addr=00:00:00:00:00:01
+mld_addr=00:00:00:00:00:01
+(wlan3) command: create:group=0,addr=00:00:00:00:00:02
+mld_addr=00:00:00:00:00:02
+(wlan3) command: tsfrlink:addr=00:00:00:00:00:02
+mld_addr=00:00:00:00:00:02
+BSS0 TidMapping=0xff
+BSS1 TidMapping=0xff
+BSS2 TidMapping=0xff
+BSS3 TidMapping=0xff
+[41m !!! BN(0) and BN(1): MAC ADDR ADJACENT !!! [m
+NICReadEEPROMParameters: MacAddrAdj=0x0
+(wlan4) command: create:group=0,addr=00:00:00:00:00:03
+mld_addr=00:00:00:00:00:03
+(wlan4) command: tsfrlink:addr=00:00:00:00:00:03
+mld_addr=00:00:00:00:00:03
+(wlan7) command: create:group=0,addr=00:00:00:00:00:04
+mld_addr=00:00:00:00:00:04
+(wlan7) command: tsfrlink:addr=00:00:00:00:00:04
+mld_addr=00:00:00:00:00:04
+__END__
+/ # 

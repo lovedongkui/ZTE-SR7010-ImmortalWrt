@@ -1,0 +1,944 @@
+dmesg | grep -iE "8226|279051|7993|phy|xmac|smac|gephy|mdio"; echo __END__
+Booting Linux on physical CPU 0x0000000000 [0x410fd034]
+zx_mdio 14f01000.mdio: Failed to get mdio pins
+zx_mdio 14f01000.mdio: Cannot found phy-power property in mdio
+zx_mdio 14f01000.mdio: MDIO id = 0, clock = 2500000
+zx_mdio 14f01000.mdio: MDIO probe success!
+zx_mdio 14f02000.mdio: Failed to get mdio pins
+zx_mdio 14f02000.mdio: MDIO id = 1, clock = 2500000
+zx_mdio 14f02000.mdio: MDIO probe success!
+zxic_051_phy soft pd!
+xmac_5 <phy_id:0x1> phy 051 init done
+Start insmod R8226b_init!
+R8226b init success!
+gephy_apb_base is 0xffffffc00b400000
+xmac0_pcs_base is 0xffffffc010000000
+init gephy apb base
+smac_reset restore val = 0xffffffff
+enter smac_init
+write smac an ctrl ,mac = 0x0
+read SOPC_CLR_OVER_READY_SMAC = 0x1, mac = 0x0
+write SOPC_SEND_EN_CFG_SMAC,mac = 0x0
+exit smac_init:mac=0x0
+smac_reset restore val = 0xffffffff
+enter smac_init
+write smac an ctrl ,mac = 0x1
+read SOPC_CLR_OVER_READY_SMAC = 0x1, mac = 0x1
+write SOPC_SEND_EN_CFG_SMAC,mac = 0x1
+exit smac_init:mac=0x1
+smac_reset restore val = 0xffffffff
+enter smac_init
+write smac an ctrl ,mac = 0x2
+read SOPC_CLR_OVER_READY_SMAC = 0x1, mac = 0x2
+write SOPC_SEND_EN_CFG_SMAC,mac = 0x2
+exit smac_init:mac=0x2
+xmac type 279051 , xmac_phy_id[1]  1
+xmac1_work_mode 4
+create smac_check_phy_task_thread ok!
+xmac_pcs_base_addr ffffffc010000000
+woe_pre_init : woe_ddr_phy_start = 0. using woe_init()
+[WOE] woe_config: band 0 buf addr ring phyaddr 8f100000, size 4, num 4096
+[WOE] woe_config: band 0 buf ring phyaddr 8f104100, size 2048, num 2048
+[WOE] woe_config: band 0 cpu dmad ring phyaddr 8f504200, size 16, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8f50c300, size 76, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8f532400, size 76, num 2048
+[WOE] woe_config: band 0 woe token ring phyaddr 8f558500, size 2, num 7168
+[WOE] woe_config: tkpla ring phyaddr 8f55be00, size 8, num 4096
+[WOE] woe_config: band 1 buf addr ring phyaddr 8f563f00, size 4, num 4096
+[WOE] woe_config: band 1 buf ring phyaddr 8f568000, size 2048, num 4096
+[WOE] woe_config: band 1 cpu dmad ring phyaddr 8fd68100, size 16, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8fd70200, size 76, num 2048
+[WOE] woe_config: cpu txd ring phyaddr 8fd96300, size 76, num 2048
+[WOE] woe_config: band 1 woe token ring phyaddr 8fdbc400, size 2, num 7168
+[WOE] woe_config: tkpla ring phyaddr 8fdbfd00, size 8, num 4096
+zte-msi 1f000000.msi: vector_phy : 0x10e00000 
+zte-msi 1f400000.msi: vector_phy : 0x10e00004 
+pcie@15200000:Initialize pcie's phy!!!
+pcie@15202000:Initialize pcie's phy!!!
+pci 0000:01:00.0: [14c3:7993] type 00 class 0x028000
+physical_device_init!
+mt7993 0000:01:00.0: enabling device (0000 -> 0002)
+mt7993 0000:01:00.0: Using 36bit DMA for streaming map
+mt7993 0000:01:00.0: Using 32bit DMA for coherent map
+[WOE] woe_config_per_ring: tx dmad ring phyaddr 8fdc7e00, size 16, num 2048
+[WOE] woe_config_per_ring: woe txd ring phyaddr 8fdcff00, size 76, num 8192
+[WOE] woe_config_per_ring: rx dmad ring phyaddr 8fe68000, size 16, num 1536
+[WOE] woe_config_per_ring: tx dmad ring phyaddr 8fe6e100, size 16, num 2048
+[WOE] woe_config_per_ring: woe txd ring phyaddr 8fe76200, size 76, num 8192
+[WOE] woe_config_per_ring: rx dmad ring phyaddr 8ff0e300, size 16, num 1536
+mt7993 0000:01:00.0: connac_if_alloc_device()
+mt7993 0000:01:00.0: connac_if_alloc_device(): hw:000000005c28dbe0, priv:00000000cf86c13f, phy_size = 288
+mt7993_init_default()-->
+mt7993_init_default()
+BN0_profile_path: /var/tmp/mt7993.b0.dat
+BN1_profile_path: /var/tmp/mt7993.b1.dat
+physical_device_add_main_device: add physical device obj 00000000b8c0895c, device(=00000000b1d34934), index(=0), chip=(0x7993)!
+mt7993 0000:01:00.0: connac_if_register_device_with_phy()
+physical_device_add_mac_adapter(): device(=00000000b1d34934, index=0), mac_ad index(=0)!
+mt7993 0000:01:00.0: connac_if_alloc_phy()
+mt7993 0000:01:00.0: connac_if_alloc_phy(): hw:00000000e5f267b9, priv:000000008fd9fac3
+mt7993 0000:01:00.0: connac_if_register_device_with_phy()
+physical_device_add_mac_adapter(): device(=00000000b1d34934, index=0), mac_ad index(=1)!
+vendor: 14c3, device: 7993
+mac 1 phy status changed: 1000M full-duplex
+get_dev_l2profile: Band0: profile path=/var/tmp/mt7993.b0.dat
+mt7993 0000:01:00.0: connac_if_start()
+mt7993 0000:01:00.0: dump_chip_info(): chip id: 7993
+mt7993 0000:01:00.0: mt7993_check_fwdl_state(): check target stat=1, cur state=1
+mt7993 0000:01:00.0: HW/SW Version: 0x8a108a10, Build Time: 20250411144337a
+mt7993 0000:01:00.0: WM Firmware Version: ____000000, Build Time: 20250411144435, FW Mode: 0
+mt7993 0000:01:00.0: mt7993_check_fwdl_state(): check target stat=3, cur state=3
+mt7993_set_rro_timeout(11951):ret=0x0,step_one_timeout = 128,flush_all_timeout = 256
+mt7993_set_rro_rss_map(11966):ret=0x0,rro_rss_map0 = 0x32103210,rro_rss_map1 = 0x32103210
+mt7993_prek_preinit()-->
+mt7993_prek_preinit()
+[1;33mSKU: #1.MT7993-BE3600-7976C[0m
+[1;33mSKU: #1.MT7993-BE3600-7976C[0m
+mt7993 0000:01:00.0: uwtbl.end from 511 to 256
+mt7993 0000:01:00.0: group.start from 512 to 257
+mt7993 0000:01:00.0: group.end from 543 to 272
+---> physical_device_thread_init()
+---> physical_device_thread_queue_init()
+- physical_device_thread_queue_init()
+physical_device_thread_init(364): task_name is DeviceTask_0
+- physical_device_thread_init(): status=0!
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 0, omac_idx 0, wmm_idx 0, band_idx 0
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 6
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=257, hw_sta=0000000007132f34
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 1, omac_idx 11, wmm_idx 0, band_idx 0
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=258, hw_sta=000000007de2a969
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 1
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 2
+get_dev_l2profile: Band1: profile path=/var/tmp/mt7993.b1.dat
+mt7993 0000:01:00.0: connac_if_start()
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 3
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 2, omac_idx 0, wmm_idx 0, band_idx 1
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 4
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=259, hw_sta=000000006d9daee8
+mt7993 0000:01:00.0: connac_if_mld_add_link(): grp 1, mat 34, mldmat 34, remap 255
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 5
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 6
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 7
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 8
+mt7993 0000:01:00.0: connac_if_mld_remove_link(): grp 1, mat 34, mldmat 255, remap 255
+mt7993 0000:01:00.0: connac_if_mld_add_link(): grp 1, mat 34, mldmat 34, remap 255
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 9
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 3, omac_idx 11, wmm_idx 0, band_idx 1
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=260, hw_sta=00000000cfe3b8a9
+mt7993 0000:01:00.0: connac_if_mld_add_link(): grp 2, mat 35, mldmat 35, remap 255
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 10
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 11
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 12
+mt7993 0000:01:00.0: connac_if_mld_remove_link(): grp 2, mat 35, mldmat 255, remap 255
+mt7993 0000:01:00.0: connac_if_mld_add_link(): grp 2, mat 35, mldmat 35, remap 255
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 13
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 6
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 1
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 4, omac_idx 1, wmm_idx 3, band_idx 1
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=261, hw_sta=00000000d38a4491
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=262, hw_sta=00000000f6e1b821
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=262, hw_sta=00000000f6e1b821
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=261, hw_sta=00000000d38a4491
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 4, omac_idx 1, wmm_idx 3, band_idx 1
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=261, hw_sta=00000000b0369117
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=262, hw_sta=00000000b10c83e3
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(N): mld_sta_idx=65535, wcid=1, hw_sta=0000000082998479
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=262, hw_sta=00000000b10c83e3
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=261, hw_sta=00000000b0369117
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 4, omac_idx 1, wmm_idx 3, band_idx 1
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=261, hw_sta=000000000a6f6148
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=262, hw_sta=00000000d2b99adf
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=262, hw_sta=00000000d2b99adf
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=261, hw_sta=000000000a6f6148
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 4, omac_idx 1, wmm_idx 3, band_idx 1
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=261, hw_sta=00000000ddcfa12f
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=262, hw_sta=0000000032c012a1
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=262, hw_sta=0000000032c012a1
+mt7993 0000:01:00.0: mtk_hwctrl_sta_free(G): mld_sta_idx=65535, wcid=261, hw_sta=00000000ddcfa12f
+mt7993 0000:01:00.0: connac_if_config_bss(): fw_idx 4, omac_idx 1, wmm_idx 3, band_idx 1
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=261, hw_sta=000000005b236b36
+mt7993 0000:01:00.0: mtk_hwctrl_sta_alloc(G): mld_sta_idx=65535, wcid=262, hw_sta=00000000bbc84191
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 157
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 161
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 165
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 36
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 40
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 44
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 48
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 52
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 56
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 60
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 64
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 149
+mt7993 0000:01:00.0: connac_if_config_phy(): update channel to 153
+__END__
+/ # 
