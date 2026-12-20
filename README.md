@@ -37,6 +37,7 @@
 ## 仓库目录结构
 
 - `firmware/`：编译好的 `sysupgrade` 成品固件及 `SHA256SUMS`（含中文 LuCI 界面）
+- `开发日志.md`：完整移植、5G 下行锁速根治（`0202`）、`735` 补丁与构建踩坑记录（本仓库已进入归档状态，欢迎 Fork 自行维护）
 - `zwrt-overlay/`：面向 `fxfall/ZWRT`（基于 commit `7e5ef9d`）的完整适配补丁与新增文件
   - `zwrt-sr7010-modified.patch`：对上游已有文件的修改（`zte-fwslot`、`platform.sh`、`routers.mk`、`image/Makefile`、`02_network`、内核补丁 `210/240/242/729` 等）
   - `target/linux/zte/files/arch/arm64/boot/dts/zte/zx279129-sr7010.dts`：SR7010 设备树（注意：本机 WAN PHY `ZX279051` 实测在 **mdio0@1**，与 SR7110 的 mdio1 布局不同，勿照抄）
