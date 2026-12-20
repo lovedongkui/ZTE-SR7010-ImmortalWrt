@@ -82,7 +82,7 @@ sysupgrade /tmp/sr7010-immortalwrt-25.12-sysupgrade.bin
 共享 Overlay 会自动保留你的全部配置（并在检测到根文件系统更换时只保留设置、清理陈旧文件）。
 
 ### 3. TTL 救砖（可选保险）
-本固件内置的 stage-2 U-Boot 已解锁串口与免密命令行（`serial=open`、`auth_required=0`，启动时按 **`1`** 键进入 `=> ` 提示符）。若新固件无法启动，接 TTL（115200 8N1，可用 `tools/uart.py`）在 U-Boot `=> ` 提示符下分两条执行擦除 B 槽即可 100% 退回另一槽位（原厂）：
+本固件内置的 stage-2 U-Boot 已解锁串口与免密命令行（`serial=open`、`auth_required=0`）。若新固件无法启动，接 TTL（115200 8N1，可用 `tools/uart.py`）在 U-Boot `=> ` 提示符下分两条执行擦除 B 槽即可 100% 退回另一槽位（原厂）：
 ```sh
 mtd erase.spread spi-nand0 0x3500000 0x2d00000
 reset
