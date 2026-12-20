@@ -1,4 +1,4 @@
-curl -s --data-binary @/etc/mcode_129/mcode_mtk7992.bin http://192.168.5.99:
+curl -s --data-binary @/etc/mcode_129/mcode_mtk7992.bin http://192.0.2.1:
 37165/mcode_mtk7992.bin && echo MCODE_FILE_OK; dmesg | grep -iE "pcie|gpio|mcode
 |npu|bmu|se_|idm|reserved|ddr" | head -n 50 2>/dev/null || dmesg | grep -iE "pci
 e|gpio|mcode|bmu|se_|idm|ddr"; echo __END__
