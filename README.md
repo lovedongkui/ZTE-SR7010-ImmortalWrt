@@ -6,6 +6,20 @@
 
 > ZX279129 与 ZX279133 同族但存在关键差异：仅 8K 条 PPU 指令 SRAM、SE SMMU0 的 ERAM/PLCR/STAT 布局不同、NPU 微码独立（本仓库携带 `zx279129-npu.bin`）。全部差异均通过 `eth->ppu_iram_8k` / `zte,zx279129-*` 兼容串严格隔离，对上游 SR1010 / SR7110 / G7615 等机型零影响。
 
+## 更新日志（2026-12-29）
+
+- **修复 ZX279129 有线桥接持续大流量（~7–8 MB）卡死问题**：新增 `zwrt-overlay/target/linux/zte/patches-7.3/737-net-zx279129-sr7010-red-qmg-fix.patch`（全部改动严格限定 `eth->ppu_iram_8k`，不影响 ZX279133 / SR7110 等机型）。
+  - **现象**：任意有线口（`lan1..lan3` ↔ `wan`）持续传输 SMB/大流量约 `4600–5900` 包（`~7–8 MB`）后，`SOPC_RR` 指针锁死、`SSCH_STATE` 置位 `sopc2ssch_ful`，有线流量中断（Wi-Fi 正常）；经硬件 L2 桥与纯 Linux 软件桥二分对比证实问题在共享有线 TM/SIPC/SMCT/RED/QMG/SSCH/DMA 配置，而非 `l2br`/`PPU` 微码。
+  - **根因与修复**（基于原厂 `np.ko` `isCpuType_129()` 反汇编 + 原厂 SR7010 实机 9 组寄存器全量对照）：
+    - `SIPC`：`0x4000` 对齐原厂 `0x0f`（补齐 `sch_mode_sw` / `short_err_drop_en`），并对齐原厂权重表 `0x4020..0x4030`；
+    - `SMCT`：修正 12-bit 门限寄存器（避免 ZX279133 的 14-bit 值 `0x1200..0x17ff` 截断回绕），对齐 `inport_pairs[4/5] = 0x0bff0bff` 与 `NP1_TH = 0x08800880`；
+    - `RED`：`RED_IN_SHARE_MAX = 0x050a`、对齐 `0x20060/64/70/74/84/88/344/348/34c` 并禁用 `wifi_red_relax` 覆盖（消除 `TX timeout stalled`）；
+    - `QMG`：`desc_out = 0x5d00`、`woe_out = 0x0`、`desc_in_hi = 0x3000`；
+    - `SSCH`：`CFG = 0x3003`、`SPEND_BYTE = 0x0818`、`FILL_TIME = 0x04e1`、`MODE0/1 = 0xffffffff`；
+    - `DMA` / `WSCH` / `BMU`：`DMA_RDSE_GAP = 5`、`WSCH_FILL_TIME = 0x4e1`、`WOE_SCH_FILL_TIME = 0x7cf`、`BMU_NORMAL_COUNT = 0x800`（`BPPI_THRESH` 保持原厂 `0x01058080`）。
+  - **实测结果**：修复后开启硬件 L2 桥接连续传输 `167,777` 帧（>240 MB，`tx_timeouts=0`、`SSCH_STATE=0x0`、各口 `SOPC_RR` 收发一致），无卡死。
+  - **同步更新成品固件**：`firmware/sr7010-immortalwrt-25.12-sysupgrade.bin`（公版无个人登录横幅）及 `firmware/SHA256SUMS`。
+
 ## 更新日志（2026-12-21）
 
 - **修复 MT7993 / MT7990 5G Wi-Fi 下行锁速（~80 Mbps）**：新增 `zwrt-overlay/package/kernel/mt76/patches/0202-wifi-mt76-mt7996-process-PPDU-TXS-with-zero-pid.patch`（5 行最小修复）。
@@ -44,6 +58,7 @@
   - `target/linux/zte/zx279133/base-files/etc/uci-defaults/15_fix_zx279129_target_platform`：首次启动把 LuCI「目标平台」显示修正为 `zte/zx279129`（改写 procd 实际读取的 `/usr/lib/os-release: OPENWRT_BOARD` 及 `/etc/openwrt_release: DISTRIB_TARGET`，per-board 幂等，仅显示用途）
   - `target/linux/zte/patches-7.3/735-net-zx279133-sr7110-dual-2g5.patch`：非 PON 机型 `ZX279133_ROUTE_CLK_EN` 路由时钟与第二 XMAC 支持（沿用 SR7110 适配，SR7010 2.5G `wan` 正常通包必需）
   - `target/linux/zte/patches-7.3/736-net-zx279129-sr7010-support.patch`：ZX279129 核心支持补丁（8K PPU IRAM 越界保护、129 专属 SE SMMU0 ERAM/PLCR/STAT 布局、CPU TX 异常指令修复、`reset-gpios`、`zte,zx279129-pon-serdes` 2.5G profile）
+  - `target/linux/zte/patches-7.3/737-net-zx279129-sr7010-red-qmg-fix.patch`：ZX279129 有线桥接大流量卡死修复（基于原厂实机寄存器对照对齐 `SIPC`/`SMCT`/`RED`/`QMG`/`SSCH`/`DMA`/`BMU`/`WSCH`，全部限定 `eth->ppu_iram_8k`）
   - `package/kernel/mt76/patches/0202-wifi-mt76-mt7996-process-PPDU-TXS-with-zero-pid.patch`：MT7993 / MT7990 允许 `wcid->sta` 的 `fmt=2` PPDU TXS 在 `pid=0` 时正常更新 `wcid->rate`，彻底修复默认 `aql_enable=1` 下的 5G 下行锁速（~80 Mbps）
   - `target/linux/zte/mkfw/sr7010-mkfw.py`：SR7010 双槽固件打包与 U-Boot 内存窗口补丁脚本
   - `package/firmware/zte/flies/`：`sr7010-uboot.bin`（带串口/鉴权解锁补丁的 stage-2 U-Boot）、`sr7010-header.bin`（版本头模板）、`zx279129-npu.bin`（129 专属 NPU 微码）

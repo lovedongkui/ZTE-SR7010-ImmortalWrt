@@ -1,0 +1,240 @@
+--- a/drivers/net/ethernet/zte/zx279133-np.c
++++ b/drivers/net/ethernet/zte/zx279133-np.c
+@@ -236,6 +236,21 @@
+ 					       delta);
+ 	u32 mc_th = zx279133_smct_scale_th(ZX279133_SMCT_MC_TH_VALUE, delta);
+ 	u32 np1_th = zx279133_smct_scale_th(ZX279133_SMCT_NP1_TH_VALUE, delta);
++	if (eth->ppu_iram_8k) {
++		/*
++		 * ZX279129 SMCT threshold registers are 12-bit (0x000..0xfff);
++		 * 14-bit ZX279133 values (0x1200..0x17ff) wrap mod 0x1000.
++		 * Use exact stock np.ko smct_init() isCpuType_129() values.
++		 */
++		sel_cfg0 = 0x0bbfU;
++		sel_cfg1 = 0x0bffU;
++		cos_th = 0x0980U;
++		cos7_th = 0x0a80U;
++		cos_last = 0x0bffU;
++		inport_th = 0x0bffU;
++		mc_th = 0x0a00U;
++		np1_th = 0x0880U;
++	}
+ 	u32 cos_pairs[4] = {
+ 		cos_th | cos_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+ 		cos_th | cos_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+@@ -247,8 +262,8 @@
+ 		inport_th | inport_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+ 		inport_th | inport_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+ 		inport_th | inport_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+-		cos7_th | inport_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+-		inport_th | cos7_th << ZX279133_SMCT_PAIR_HI_SHIFT,
++		(eth->ppu_iram_8k ? inport_th : cos7_th) | inport_th << ZX279133_SMCT_PAIR_HI_SHIFT,
++		inport_th | (eth->ppu_iram_8k ? inport_th : cos7_th) << ZX279133_SMCT_PAIR_HI_SHIFT,
+ 		cos_last | cos_last << ZX279133_SMCT_PAIR_HI_SHIFT,
+ 		cos_last | inport_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+ 	};
+@@ -272,7 +287,8 @@
+ 		       eth->base + ZX279133_SMCT_INPORT_TH0 + 4 * i);
+ 	writel((eth->smct_saved[15] & ~ZX279133_SMCT_MC_TH_MASK) | mc_th,
+ 	       eth->base + ZX279133_SMCT_MC_TH);
+-	writel((eth->smct_saved[16] & ~ZX279133_SMCT_MC_TH_MASK) | np1_th,
++	writel(eth->ppu_iram_8k ? (np1_th | np1_th << ZX279133_SMCT_PAIR_HI_SHIFT) :
++	       ((eth->smct_saved[16] & ~ZX279133_SMCT_MC_TH_MASK) | np1_th),
+ 	       eth->base + ZX279133_SMCT_NP1_TH);
+ 	writel((eth->smct_saved[17] & ZX279133_SMCT_PAIR_PRESERVE_MASK) |
+ 	       np1_th | np1_th << ZX279133_SMCT_PAIR_HI_SHIFT,
+--- a/drivers/net/ethernet/zte/zx279133-tm.c
++++ b/drivers/net/ethernet/zte/zx279133-tm.c
+@@ -31,9 +31,17 @@
+ 	eth->sipc_saved[0] = readl(eth->base + ZX279133_SIPC_CFG);
+ 	eth->sipc_saved[1] = readl(eth->base + ZX279133_SIPC_RX_GAP);
+ 	eth->np_reset_prepared = true;
+-	writel((eth->sipc_saved[0] & ~ZX279133_SIPC_RX_SPA_MASK) |
+-	       ZX279133_SIPC_RX_SPA_VALUE, eth->base + ZX279133_SIPC_CFG);
++	writel(eth->ppu_iram_8k ? 0x0000000fU :
++	       ((eth->sipc_saved[0] & ~ZX279133_SIPC_RX_SPA_MASK) |
++		ZX279133_SIPC_RX_SPA_VALUE), eth->base + ZX279133_SIPC_CFG);
+ 	writel(ZX279133_SIPC_RX_GAP_VALUE, eth->base + ZX279133_SIPC_RX_GAP);
++	if (eth->ppu_iram_8k) {
++		writel(0x01600060U, eth->base + 0x4020);
++		writel(0x02600160U, eth->base + 0x4024);
++		writel(0x00100010U, eth->base + 0x4028);
++		writel(0x00600060U, eth->base + 0x402c);
++		writel(0x00000010U, eth->base + 0x4030);
++	}
+ 
+ 	ret = readl_poll_timeout_atomic(eth->base + ZX279133_GLOBAL_INIT_DONE,
+ 					value,
+@@ -132,7 +140,8 @@
+ 	writel(0x000f0e0d, eth->base + ZX279133_DMA_AXI_RID1);
+ 	writel(0x000e0c0b, eth->base + ZX279133_DMA_AXI_WID);
+ 	writel((eth->dma_saved[4] & ~ZX279133_DMA_RDSE_GAP_MASK) |
+-	       FIELD_PREP(ZX279133_DMA_RDSE_GAP_MASK, 8),
++	       FIELD_PREP(ZX279133_DMA_RDSE_GAP_MASK,
++			  eth->ppu_iram_8k ? 5U : 8U),
+ 	       eth->base + ZX279133_DMA_RDSE_GAP);
+ 	eth->dma_prepared = true;
+ }
+@@ -271,9 +280,11 @@
+ 	u32 wm_lo = eth->is_zx279132 ? 0x4e00 :
+ 		    (eth->woe_ext_desc_32b ? 0x4fa0 : 0x2fa0);
+ 	u32 desc_out = eth->is_zx279132 ? 0x3000 :
+-		       (eth->woe_ext_desc_32b ? 0x3e00 : 0x4e00);
+-	u32 woe_out = eth->woe_ext_desc_32b ? 0 : 0x0fa0;
+-	u32 desc_in_hi = eth->woe_ext_desc_32b ? 0x5000 : 0x4000;
++		       (eth->ppu_iram_8k ? 0x5d00 :
++			(eth->woe_ext_desc_32b ? 0x3e00 : 0x4e00));
++	u32 woe_out = (eth->woe_ext_desc_32b || eth->ppu_iram_8k) ? 0 : 0x0fa0;
++	u32 desc_in_hi = eth->ppu_iram_8k ? 0x3000 :
++			 (eth->woe_ext_desc_32b ? 0x5000 : 0x4000);
+ 	u32 desc_in_lo = (eth->is_zx279132 || eth->woe_ext_desc_32b) ?
+ 			 0x5000 : 0x3000;
+ 	u32 value;
+@@ -602,27 +613,37 @@
+ 
+ 	writel((eth->red_saved[0] & ~ZX279133_RED_CFG_MASK) | 0x7e,
+ 	       eth->base + ZX279133_RED_CFG);
+-	writel((eth->red_saved[1] & ~ZX279133_RED_SHARE14_MASK) | in_share_max,
++	writel(eth->ppu_iram_8k ? 0x0000050aU :
++	       ((eth->red_saved[1] & ~ZX279133_RED_SHARE14_MASK) | in_share_max),
+ 	       eth->base + ZX279133_RED_IN_SHARE_MAX);
+ 	writel(0x000a0001, eth->base + ZX279133_RED_CPU133_CFG);
+-	writel((eth->red_saved[3] & ~ZX279133_RED_SHARE15_MASK) | 0x500,
++	writel((eth->red_saved[3] & ~ZX279133_RED_SHARE15_MASK) |
++	       (eth->ppu_iram_8k ? 0x2ffU : 0x500U),
+ 	       eth->base + ZX279133_RED_IDM_IN_SHARE_MAX);
+-	writel((eth->red_saved[4] & ~ZX279133_RED_SHARE15_MASK) | 0x500,
++	writel(eth->ppu_iram_8k ? 0x20000000U :
++	       ((eth->red_saved[4] & ~ZX279133_RED_SHARE15_MASK) | 0x500U),
+ 	       eth->base + ZX279133_RED_WOE_IN_SHARE_MAX);
+-	writel((eth->red_saved[5] & ~ZX279133_RED_SHARE14_MASK) |
+-	       up_in_share_max, eth->base + ZX279133_RED_UP_IN_SHARE_MAX);
+-	writel((eth->red_saved[6] & ~ZX279133_RED_SHARE14_MASK) | 0x400,
++	writel(eth->ppu_iram_8k ? 0x120002ffU :
++	       ((eth->red_saved[5] & ~ZX279133_RED_SHARE14_MASK) | up_in_share_max),
++	       eth->base + ZX279133_RED_UP_IN_SHARE_MAX);
++	writel(eth->ppu_iram_8k ? 0x120002ffU :
++	       ((eth->red_saved[6] & ~ZX279133_RED_SHARE14_MASK) | 0x400U),
+ 	       eth->base + ZX279133_RED_DOWN_IN_SHARE_MAX);
+-	writel((eth->red_saved[7] & ~ZX279133_RED_LOW16_MASK) | 0x1000,
++	writel(eth->ppu_iram_8k ? 0x18003000U :
++	       ((eth->red_saved[7] & ~ZX279133_RED_LOW16_MASK) | 0x1000),
+ 	       eth->base + ZX279133_RED_UP_OUT_MAX);
+-	writel((eth->red_saved[8] & ~ZX279133_RED_LOW16_MASK) | 0x3000,
++	writel(eth->ppu_iram_8k ? 0x18001000U :
++	       ((eth->red_saved[8] & ~ZX279133_RED_LOW16_MASK) | 0x3000),
+ 	       eth->base + ZX279133_RED_DOWN_OUT_MAX);
+ 	writel((eth->red_saved[9] & ~ZX279133_RED_LOW16_MASK) | 0x4000,
+ 	       eth->base + ZX279133_RED_ALL_OUT_SHARE_MAX);
+-	writel((eth->red_saved[10] & ~ZX279133_RED_SHARE15_MASK) | 0x3000,
++	writel(eth->ppu_iram_8k ? 0x400007ffU :
++	       ((eth->red_saved[10] & ~ZX279133_RED_SHARE15_MASK) | 0x3000U),
+ 	       eth->base + ZX279133_RED_WOE_OUT_SHARE_MAX);
+-	writel(0x60002000, eth->base + ZX279133_RED_DESC_WATERMARK);
+-	writel((eth->red_saved[12] & ~ZX279133_RED_LOW16_MASK) | 0x500,
++	writel(eth->ppu_iram_8k ? 0x8b9f8c9fU : 0x60002000U,
++	       eth->base + ZX279133_RED_DESC_WATERMARK);
++	writel(eth->ppu_iram_8k ? 0x08bf07ffU :
++	       ((eth->red_saved[12] & ~ZX279133_RED_LOW16_MASK) | 0x500U),
+ 	       eth->base + ZX279133_RED_IDM_DESC_WATERMARK);
+ 	zx279133_red_np1_prepare(eth);
+ 	zx279133_red_buffer_prepare(eth);
+@@ -687,6 +708,8 @@
+ 	lockdep_assert_held(&eth->datapath_lock);
+ 	if (!eth->red_prepared)
+ 		return -ENODEV;
++	if (eth->ppu_iram_8k)
++		return 0;
+ 
+ 	if (enable) {
+ 		if (eth->wifi_red_relaxed)
+@@ -895,8 +918,8 @@
+ 	 */
+ 	writel((eth->ssch_saved[0] & ~ZX279133_SSCH_FLAT_CFG_MASK) | 0x3002U,
+ 	       eth->base + ZX279133_SSCH_CFG);
+-	writel(0, eth->base + ZX279133_SSCH_MODE0);
+-	writel(0, eth->base + ZX279133_SSCH_MODE1);
++	writel(eth->ppu_iram_8k ? 0xffffffffU : 0U, eth->base + ZX279133_SSCH_MODE0);
++	writel(eth->ppu_iram_8k ? 0xffffffffU : 0U, eth->base + ZX279133_SSCH_MODE1);
+ 	writel(0, eth->base + ZX279133_SSCH_QUEUE_ENABLE0);
+ 	writel(0, eth->base + ZX279133_SSCH_QUEUE_ENABLE1);
+ 
+@@ -937,14 +960,16 @@
+ 		return dev_err_probe(eth->dev, ret,
+ 				     "SSCH indirect RAM init timed out\n");
+ 
+-	writel((eth->ssch_saved[1] & ~ZX279133_SSCH_SPEND_BYTE_MASK) | 0x814U,
++	writel((eth->ssch_saved[1] & ~ZX279133_SSCH_SPEND_BYTE_MASK) |
++	       (eth->ppu_iram_8k ? 0x818U : 0x814U),
+ 	       eth->base + ZX279133_SSCH_SPEND_BYTE);
+-	writel((eth->ssch_saved[2] & ~ZX279133_SSCH_FILL_TIME_MASK) | 0x400U,
++	writel((eth->ssch_saved[2] & ~ZX279133_SSCH_FILL_TIME_MASK) |
++	       (eth->ppu_iram_8k ? 0x4e1U : 0x400U),
+ 	       eth->base + ZX279133_SSCH_FILL_TIME);
+ 	writel(250000000, eth->base + ZX279133_SSCH_AGING_TIME);
+ 	writel((eth->ssch_saved[0] & ~ZX279133_SSCH_FLAT_CFG_MASK) |
+ 	       (eth->zx201_tagging ? 0x3043U :
+-		(zx279133_qos_enabled() ? 0x3003U : 0x3002U)),
++		((zx279133_qos_enabled() || eth->ppu_iram_8k) ? 0x3003U : 0x3002U)),
+ 	       eth->base + ZX279133_SSCH_CFG);
+ 	return 0;
+ }
+@@ -1008,7 +1033,8 @@
+ 	writel((eth->wsch_saved[1] & ~ZX279133_WSCH_SPEND_BYTE_MASK) |
+ 	       ZX279133_WSCH_SPEND_BYTE_VALUE,
+ 	       eth->base + ZX279133_WSCH_SPEND_BYTE);
+-	writel((eth->wsch_saved[2] & ~ZX279133_WSCH_FILL_TIME_MASK) | 0x400,
++	writel((eth->wsch_saved[2] & ~ZX279133_WSCH_FILL_TIME_MASK) |
++	       (eth->ppu_iram_8k ? 0x4e1U : 0x400U),
+ 	       eth->base + ZX279133_WSCH_FILL_TIME);
+ 	writel((eth->wsch_saved[0] & ~ZX279133_WSCH_QUEUE_SHARP_MASK) |
+ 	       ZX279133_WSCH_SHARP_ENABLE,
+@@ -1037,7 +1063,8 @@
+ 	writel(eth->woe_sch_saved[0] | ZX279133_WOE_SCH_SHARP_ENABLE,
+ 	       eth->base + ZX279133_WOE_SCH_CFG);
+ 	writel((eth->woe_sch_saved[1] & ~ZX279133_WOE_SCH_FILL_TIME_MASK) |
+-	       0x400, eth->base + ZX279133_WOE_SCH_FILL_TIME);
++	       (eth->ppu_iram_8k ? 0x7cfU : 0x400U),
++	       eth->base + ZX279133_WOE_SCH_FILL_TIME);
+ 	eth->woe_sch_prepared = true;
+ }
+ 
+--- a/drivers/net/ethernet/zte/zx279133-netdev.c	2026-12-29 01:33:24.576694862 +0800
++++ b/drivers/net/ethernet/zte/zx279133-netdev.c	2026-12-29 01:33:33.940297307 +0800
+@@ -1205,10 +1205,17 @@
+ 		return;
+ 	}
+ 
+-	netdev_err(ndev,
+-		   "TX timeout stalled: pending=%u done=%#x prod=%u cons=%u notify=%u mask=%#x\n",
+-		   pending_after, done_after, producer, consumer, notify,
+-		   int_mask);
++	if (net_ratelimit())
++		netdev_err(ndev,
++			   "TX timeout stalled: pending=%u done=%#x prod=%u cons=%u notify=%u mask=%#x sopc_rr=[%#x %#x %#x %#x] bmu=[%u/%u]\n",
++			   pending_after, done_after, producer, consumer, notify,
++			   int_mask,
++			   readl(eth->base + 0x340a8),
++			   readl(eth->base + 0x340ac),
++			   readl(eth->base + 0x340b0),
++			   readl(eth->base + 0x340bc),
++			   readl(eth->base + ZX279133_BMU_BPPE_CNT),
++			   readl(eth->base + ZX279133_BMU_BPPI_CNT));
+ }
+ 
+ static void zx279133_tx_timeout(struct net_device *ndev,
+--- a/drivers/net/ethernet/zte/zx279133-main.c	2026-12-29 02:26:21.219687361 +0800
++++ b/drivers/net/ethernet/zte/zx279133-main.c	2026-12-29 02:45:39.913559565 +0800
+@@ -1609,7 +1609,11 @@
+ 	{
+ 		phys_addr_t bmu_used_size;
+ 
+-		if (bmu_rmem->size >= ZX279133_BMU_ONU_REQUIRED_SIZE) {
++		if (eth->ppu_iram_8k) {
++			/* Match stock ZX279129 SR7010 BMU_NORMAL_COUNT (0x800). */
++			eth->bmu_normal_count = 0x800U;
++			bmu_used_size = ZX279133_BMU_REQUIRED_SIZE;
++		} else if (bmu_rmem->size >= ZX279133_BMU_ONU_REQUIRED_SIZE) {
+ 			eth->bmu_normal_count = ZX279133_BMU_ONU_NORMAL_COUNT;
+ 			bmu_used_size = ZX279133_BMU_ONU_REQUIRED_SIZE;
+ 		} else {
