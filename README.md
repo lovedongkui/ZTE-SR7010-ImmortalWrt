@@ -6,6 +6,15 @@
 
 > ZX279129 与 ZX279133 同族但存在关键差异：仅 8K 条 PPU 指令 SRAM、SE SMMU0 的 ERAM/PLCR/STAT 布局不同、NPU 微码独立（本仓库携带 `zx279129-npu.bin`）。全部差异均通过 `eth->ppu_iram_8k` / `zte,zx279129-*` 兼容串严格隔离，对上游 SR1010 / SR7110 / G7615 等机型零影响。
 
+## 更新日志（2027-01-01）
+
+- **修复 MT7993 / MT7990 管理帧 TX token 与 `sk_buff` 泄漏**：新增 `zwrt-overlay/package/kernel/mt76/patches/0203-wifi-mt76-mt7996-reclaim-stale-mt7990-tokens.patch`（严格限定 `is_mt7990()`，不影响 MT7992 / MT7996）。
+  - **现象**：设备连续运行 ~68 小时后，内核 `SUnreclaim` 从 `~19 MB` 持续攀升至 `~66.4 MB`（约 `0.7–1.3 MB/h`）。
+  - **根因**（经 `CONFIG_SLUB_DEBUG=y` + `slub_debug=U,skbuff_small_head,skbuff_head_cache` 抓取调用栈定位）：`hostapd` 发出的 `ieee80211_mgmt_tx` 帧及其 `ack_skb` 副本（占 `skbuff_small_head` 活跃对象的 **99.65%**）在 `WFDMA0` 取走并清空队列（`MAIN0/MAIN1=0`）后，MT7993 固件偶发不回传对应的 `TX_FREE` 事件，导致 `dev->token` / `txwi`、`wcid->pktid` 中的 `skb` 以及 `local->ack_status_frames` 中的 `ack_skb` 永久泄漏（`MT7996_TOKEN_SIZE = 16384`，可静默泄漏数天）。
+  - **修复**：在 `mt7996_tx_prepare_skb()` 中记录发送时间戳 `cb->jiffies`，在 `mt7996_mac_work()` 中新增 `mt7996_tx_token_gc()`：仅当 `MT_TXQ_PSD` / 需要 `TX status` 的 token 滞留超过 `5 * HZ` 且对应 TX DMA 队列已完全排空（`q->queued == 0`）时，安全摘除 token 并走 `mt7996_txwi_free()` → `mt76_tx_status_check()` 回收 `token + txwi + skb + ack_skb`。
+  - **实测结果**：连续运行 1 小时 24 分钟（3 台无线终端、43.8 万 TX 包），`skbuff_small_head` 从 `109/115` 稳在 `121/138`（修复前同期 `+308`），`SUnreclaim` 稳定在 `19.5 MB`，`MAIN0/MAIN1/MCUWM` 全为 `0`，`dmesg` 零告警。
+  - **同步更新成品固件**：`firmware/sr7010-immortalwrt-25.12-sysupgrade.bin`（公版无个人登录横幅、无 `SLUB_DEBUG`）及 `firmware/SHA256SUMS`。
+
 ## 更新日志（2026-12-29）
 
 - **修复 ZX279129 有线桥接持续大流量（~7–8 MB）卡死问题**：新增 `zwrt-overlay/target/linux/zte/patches-7.3/737-net-zx279129-sr7010-red-qmg-fix.patch`（全部改动严格限定 `eth->ppu_iram_8k`，不影响 ZX279133 / SR7110 等机型）。
@@ -60,6 +69,7 @@
   - `target/linux/zte/patches-7.3/736-net-zx279129-sr7010-support.patch`：ZX279129 核心支持补丁（8K PPU IRAM 越界保护、129 专属 SE SMMU0 ERAM/PLCR/STAT 布局、CPU TX 异常指令修复、`reset-gpios`、`zte,zx279129-pon-serdes` 2.5G profile）
   - `target/linux/zte/patches-7.3/737-net-zx279129-sr7010-red-qmg-fix.patch`：ZX279129 有线桥接大流量卡死修复（基于原厂实机寄存器对照对齐 `SIPC`/`SMCT`/`RED`/`QMG`/`SSCH`/`DMA`/`BMU`/`WSCH`，全部限定 `eth->ppu_iram_8k`）
   - `package/kernel/mt76/patches/0202-wifi-mt76-mt7996-process-PPDU-TXS-with-zero-pid.patch`：MT7993 / MT7990 允许 `wcid->sta` 的 `fmt=2` PPDU TXS 在 `pid=0` 时正常更新 `wcid->rate`，彻底修复默认 `aql_enable=1` 下的 5G 下行锁速（~80 Mbps）
+  - `package/kernel/mt76/patches/0203-wifi-mt76-mt7996-reclaim-stale-mt7990-tokens.patch`：MT7993 / MT7990 定时回收固件未回传 `TX_FREE` 的滞留管理帧 / `TX status` token（限定 `is_mt7990()` 与 `q->queued == 0` 且超 `5 * HZ`），根治 `skbuff_small_head` / `SUnreclaim` 长期泄漏
   - `target/linux/zte/mkfw/sr7010-mkfw.py`：SR7010 双槽固件打包与 U-Boot 内存窗口补丁脚本
   - `package/firmware/zte/flies/`：`sr7010-uboot.bin`（带串口/鉴权解锁补丁的 stage-2 U-Boot）、`sr7010-header.bin`（版本头模板）、`zx279129-npu.bin`（129 专属 NPU 微码）
   - `Dockerfile.zwrt`：Ubuntu 24.04 编译环境镜像定义
