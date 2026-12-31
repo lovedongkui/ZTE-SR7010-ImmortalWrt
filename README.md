@@ -13,7 +13,7 @@
   - **根因**（经 `CONFIG_SLUB_DEBUG=y` + `slub_debug=U,skbuff_small_head,skbuff_head_cache` 抓取调用栈定位）：`hostapd` 发出的 `ieee80211_mgmt_tx` 帧及其 `ack_skb` 副本（占 `skbuff_small_head` 活跃对象的 **99.65%**）在 `WFDMA0` 取走并清空队列（`MAIN0/MAIN1=0`）后，MT7993 固件偶发不回传对应的 `TX_FREE` 事件，导致 `dev->token` / `txwi`、`wcid->pktid` 中的 `skb` 以及 `local->ack_status_frames` 中的 `ack_skb` 永久泄漏（`MT7996_TOKEN_SIZE = 16384`，可静默泄漏数天）。
   - **修复**：在 `mt7996_tx_prepare_skb()` 中记录发送时间戳 `cb->jiffies`，在 `mt7996_mac_work()` 中新增 `mt7996_tx_token_gc()`：仅当 `MT_TXQ_PSD` / 需要 `TX status` 的 token 滞留超过 `5 * HZ` 且对应 TX DMA 队列已完全排空（`q->queued == 0`）时，安全摘除 token 并走 `mt7996_txwi_free()` → `mt76_tx_status_check()` 回收 `token + txwi + skb + ack_skb`。
   - **实测结果**：连续运行 1 小时 24 分钟（3 台无线终端、43.8 万 TX 包），`skbuff_small_head` 从 `109/115` 稳在 `121/138`（修复前同期 `+308`），`SUnreclaim` 稳定在 `19.5 MB`，`MAIN0/MAIN1/MCUWM` 全为 `0`，`dmesg` 零告警。
-  - **同步更新成品固件**：`firmware/sr7010-immortalwrt-25.12-sysupgrade.bin`（公版无个人登录横幅、无 `SLUB_DEBUG`）及 `firmware/SHA256SUMS`。
+  - **同步更新成品固件**：`firmware/sr7010-immortalwrt-25.12-sysupgrade.bin` 及 `firmware/SHA256SUMS`。
 
 ## 更新日志（2026-12-29）
 
@@ -27,7 +27,7 @@
     - `SSCH`：`CFG = 0x3003`、`SPEND_BYTE = 0x0818`、`FILL_TIME = 0x04e1`、`MODE0/1 = 0xffffffff`；
     - `DMA` / `WSCH` / `BMU`：`DMA_RDSE_GAP = 5`、`WSCH_FILL_TIME = 0x4e1`、`WOE_SCH_FILL_TIME = 0x7cf`、`BMU_NORMAL_COUNT = 0x800`（`BPPI_THRESH` 保持原厂 `0x01058080`）。
   - **实测结果**：修复后开启硬件 L2 桥接连续传输 `167,777` 帧（>240 MB，`tx_timeouts=0`、`SSCH_STATE=0x0`、各口 `SOPC_RR` 收发一致），无卡死。
-  - **同步更新成品固件**：`firmware/sr7010-immortalwrt-25.12-sysupgrade.bin`（公版无个人登录横幅）及 `firmware/SHA256SUMS`。
+  - **同步更新成品固件**：`firmware/sr7010-immortalwrt-25.12-sysupgrade.bin` 及 `firmware/SHA256SUMS`。
 
 ## 更新日志（2026-12-21）
 
