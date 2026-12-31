@@ -74,7 +74,7 @@
   - `package/firmware/zte/flies/`：`sr7010-uboot.bin`（带串口/鉴权解锁补丁的 stage-2 U-Boot）、`sr7010-header.bin`（版本头模板）、`zx279129-npu.bin`（129 专属 NPU 微码）
   - `Dockerfile.zwrt`：Ubuntu 24.04 编译环境镜像定义
 - `tools/`：
-  - `config_sr7010_telnet_clean.bin`：已彻底脱敏的通用开启 Telnet 配置包（导入后 Web 后台 `admin/admin`，Telnet `root` / `abc123!@#`）
+  - `config_sr7010_telnet_clean.bin`：通用开启 Telnet 配置包（导入后 Web 后台 `admin/admin`，Telnet `root` / `abc123!@#`）
   - `zte-fwslot-sr7010`：静态编译的原厂系统兼容刷机工具（用于原厂 Telnet 首次刷入备用槽位；命令：`info` / `check` / `flash`）
   - `uart.py`：零依赖 Python 串口终端脚本（TTL 救砖用，115200 8N1）
 
@@ -102,7 +102,10 @@ reboot
 ```
 **双槽位启动机制说明**：SR7010 的 U-Boot 并非固定从 A 槽或 B 槽启动，而是开机时同时读取 Slot 0（A 槽 `0x800000`）与 Slot 1（B 槽 `0x3500000`）的固件头，**自动启动 `serial` 序号更大的有效槽位**。`zte-fwslot flash` 会自动写入当前未运行的备用槽位，并将其 `serial` 设为当前最大值 + 1，因此重启后自动进入新固件，原厂系统完整保留在另一槽位作为出厂备份。
 
-> ⚠️ **注意**：正因如此，`zte-fwslot flash` / `sysupgrade` **总是写入当前未运行的另一槽位**。若你当前已在 ImmortalWrt 内运行、而另一槽位还躺着原厂系统，在线升级会覆盖原厂槽位——想保留原厂备份请在原厂侧完成首次刷机，或先自行备份该槽位。
+> ⚠️ **双槽防呆必读**：正因如此，`zte-fwslot flash` / `sysupgrade` **总是写入当前未运行的另一槽位**。**连续刷写两次就会覆盖另一槽位里的原厂备份**！
+> - 升级前务必先执行 `zte-fwslot info` 看清两个槽位当前的版本与 `serial`；
+> - 新槽位确认稳定前**不要**刷第二次；
+> - 遇到小问题（如某网口不通、配置异常）先换网口/查日志，切勿盲目反复刷机。
 
 ### 2. 已在 ImmortalWrt 内在线升级
 直接在 LuCI 网页 **系统 → 备份与升级 → 刷写新固件** 上传 `.bin`（勾选「保留配置」），或在 SSH 执行：
@@ -112,11 +115,17 @@ sysupgrade /tmp/sr7010-immortalwrt-25.12-sysupgrade.bin
 共享 Overlay 会自动保留你的全部配置（并在检测到根文件系统更换时只保留设置、清理陈旧文件）。
 
 ### 3. TTL 救砖（可选保险）
-本固件内置的 stage-2 U-Boot 已解锁串口与免密命令行（`serial=open`、`auth_required=0`）。若新固件无法启动，接 TTL（115200 8N1，可用 `tools/uart.py`）在 U-Boot `=> ` 提示符下分两条执行擦除 B 槽即可 100% 退回另一槽位（原厂）：
+本固件内置的 stage-2 U-Boot 已解锁串口与免密命令行（`serial=open`、`auth_required=0`）。若新固件无法启动，接 TTL（115200 8N1，可用 `tools/uart.py`）在 U-Boot `=> ` 提示符下分两条执行擦除对应新刷槽位（例如 B 槽 `0x3500000`）即可 100% 退回另一槽位（原厂）：
 ```sh
 mtd erase.spread spi-nand0 0x3500000 0x2d00000
 reset
 ```
+> ⚠️ **TTL 救砖防呆红线**：
+> - 不确定当前启动的是哪个槽位时，先 `reset` 跑一轮看清启动日志里的 `0x800000`（A 槽）或 `0x3500000`（B 槽）再打断；
+> - ZTE U-Boot 可能不支持 `&&` 连接多条命令，请**分两行输入**；
+> - **绝对不要盲擦两个槽位**，擦完一个仍不启动请立刻停手排查；
+> - 若连续刷写两次覆盖了原厂槽，或出现整槽 `bad block` + `CAN NOT FIND VALID VERSION!!!`，TTL 已无法软救，只能拆 SPI-NAND 上编程器恢复；
+> - 切勿盲目复制未经确认的 `nand erase` / `nand write` 命令（包括 AI 生成的命令），严禁触碰 `0x0` / `0x100000` / `0x200000` 等底层分区。
 
 ### 4. 旁路由用户注意
 如内网接有旁路由（单臂非对称路由），建议在 **网络 → 防火墙** 中关闭「软件流量分载」与「硬件流量分载」（`flow_offloading=0`、`flow_offloading_hw=0`），避免 NPU 硬件流卸载导致非对称回包被丢弃。
